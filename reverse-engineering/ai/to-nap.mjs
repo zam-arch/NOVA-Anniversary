@@ -36,6 +36,9 @@ export function aiAssets(r) {
       evidence: 'Parámetros: consts.bin descifrado (verificado, 354 params). Asignación lista↔enemigo y sonidos↔evento por prefijo de nombre (hipótesis).',
       instances: p.instances, animationBanks: p.animationBanks, constLists: p.constLists,
       params: Object.fromEntries(p.constLists.map(l => [l, r.consts.lists[l]])),
-      states: Object.keys(sfx).filter(k => k !== 'other').sort().map(name => ({ name, source: 'sfx-name', sounds: sfx[name] })) };
+      // Estados = clips originales del banco de animación (nombres verificados en BDAE).
+      states: p.clips.map(name => ({ name, source: 'bdae-clip' })),
+      actions: p.actions,
+      sfx: Object.fromEntries(Object.entries(sfx).filter(([k]) => k !== 'other')) };
   });
 }

@@ -127,7 +127,8 @@ test('NAP: assets event/ai cumplen el contrato mínimo del hilo 5', { skip }, as
   for (const a of ev) { assert.equal(typeof a.trigger.type, 'string'); assert.ok(a.actions.every(x => typeof x.op === 'string')); assert.ok(a.evidence); }
   assert.equal(ai.length, 9);
   for (const a of ai) { assert.equal(typeof a.archetype, 'string'); assert.ok(a.states.every(s => typeof s.name === 'string')); }
-  assert.ok(ai.find(a => a.archetype === 'grunt').states.some(s => s.name === 'detect'));
+  assert.ok(ai.find(a => a.archetype === 'grunt').states.some(s => s.name === 'idle_enemy_seen_aim'));
+  assert.ok(ai.find(a => a.archetype === 'grunt').sfx.detect.length > 0);
 });
 
 // Semilla publicada por el hilo 4 (análisis estático de NovaHD). Contraste independiente:
@@ -185,4 +186,13 @@ test('Progresión: EndLevel de los CFF coincide con el orden del ejecutable', { 
   assert.equal(obj.length, 80); assert.equal(obj.filter(o => o.resolved).length, 80);
   assert.equal(f.reduce((a, x) => a + x.saves.length, 0), 18); // órdenes Save en CFF de campaña
   assert.deepEqual(Object.keys(f[12].enemies), ['finalBoss']);
+});
+
+test('IA: estados = clips originales de cada banco; acciones del grunt con clips', { skip }, async () => {
+  const { r } = await data();
+  const p = r.profiles;
+  assert.equal(p.grunt.clips.length, 32); assert.equal(p.fiend.clips.length, 28); assert.equal(p.marine.clips.length, 75);
+  const roll = p.grunt.actions.find(a => a.param === 'GRUNT_ROLL_CHANCE');
+  assert.equal(roll.clips.length, 2);
+  assert.ok(p.imp.actions.find(a => a.action === 'SUMMON').clips.length >= 1);
 });

@@ -103,6 +103,29 @@ export function levelDependencies(packs, pack, lvl, graph, sounds) {
   return deps;
 }
 
+// Nombres de clip de un banco BDAE (tabla de clips en raíz+28/+32, paso 12).
+export function bdaeClipNames(b) {
+  if (b.toString('latin1', 0, 4) !== 'BRES' || b.readUInt32LE(12) !== b.length) throw Error('BDAE header');
+  const r = b.readUInt32LE(28), n = b.readUInt32LE(r + 28), off = b.readUInt32LE(r + 32);
+  if (off + 12 * n > b.length) throw Error('BDAE clip table bounds');
+  return Array.from({ length: n }, (_, i) => { const p = b.readUInt32LE(off + 12 * i); const e = b.indexOf(0, p); if (e < 0 || e - p > 256) throw Error('clip name'); return b.toString('latin1', p, e); });
+}
+
+// Acciones de IA: parámetros *_CHANCE/_PROBABILITY de las listas del enemigo y los
+// clips cuyo nombre contiene la palabra clave de la acción (interpretación por nombre).
+const ACTION_WORDS = { ROLL: ['roll'], STRAFE: ['strafe', 'step'], GRENADE: ['grenade'], MACHINE_GUN: ['machinegun'], JUMP: ['jump', 'jetpack'],
+  SUMMON: ['summon'], THROW_CRATE: ['trow_crate', 'throw_crate'], MELEE: ['melee'], RANGED: ['ranged'], CHANGE_POS: [], CHANGE_POSITION: [], AVOID: [], ATTACK: ['attack'] };
+export function aiActions(params, clips) {
+  const out = [];
+  for (const [name, value] of Object.entries(params)) {
+    if (!/(CHANCE|PROBABILITY)$/.test(name)) continue;
+    const key = Object.keys(ACTION_WORDS).filter(k => name.includes(k)).sort((a, b) => b.length - a.length)[0] || null;
+    const words = key ? ACTION_WORDS[key] : [];
+    out.push({ param: name, value, action: key, clips: clips.filter(c => words.some(w => c.toLowerCase().includes(w))) });
+  }
+  return out;
+}
+
 export function recoverAll(ipaPath) {
   const ipa = openIPA(ipaPath);
   const entities = ipa.packs.get('entities');
@@ -199,6 +222,14 @@ export function recoverAll(ipaPath) {
       params: lists.reduce((a, l) => a + Object.keys(consts.lists[l]).length, 0),
       sounds: [...sounds.keys()].filter(s => s.startsWith(ENEMY_SFX[kind])).sort(),
       animationBanks: [...(enemyAnims[kind] || [])].sort() };
+    const clips = new Set();
+    for (const bank of profiles[kind].animationBanks) {
+      const hit = [...ipa.packs].flatMap(([pk, z]) => z.names().filter(n => lower(n.split('/').pop()) === lower(bank)).map(n => z.read(n)))[0];
+      if (hit) for (const c of bdaeClipNames(hit)) clips.add(c);
+    }
+    profiles[kind].clips = [...clips].sort();
+    const merged = Object.assign({}, ...lists.map(l => consts.lists[l]));
+    profiles[kind].actions = aiActions(merged, profiles[kind].clips);
   }
   return { ipa, gl, strings, campaign, missionTable: mt, locationXml, weapons, constsBin, constsDec, consts, cff, cffErrors, vocab, threads, commands, sounds, sfxRefs, voiceRefs, ambient, levels, profiles };
 }
@@ -221,7 +252,7 @@ export function summarize(r) {
       level: l.pack + '/' + l.level, records: l.records, events: l.events, eventsBound: l.eventsBound, cffThreads: l.cffThreads,
       triggers: l.triggers, triggersWithEvents: l.triggersWithEvents, waveManagers: l.waveManagers, waveEntries: l.waveEntries,
       waveEnemies: l.waveEnemies, refs: l.refs, dependencies: Object.fromEntries(Object.entries(l.dependencies).map(([k, v]) => [k, v.length])) }),
-    enemies: Object.fromEntries(Object.entries(r.profiles).map(([k, p]) => [k, { instances: p.instances, constLists: p.constLists, params: p.params, sounds: p.sounds.length, animationBanks: p.animationBanks.length }])),
+    enemies: Object.fromEntries(Object.entries(r.profiles).map(([k, p]) => [k, { instances: p.instances, constLists: p.constLists, params: p.params, sounds: p.sounds.length, animationBanks: p.animationBanks.length, clips: p.clips.length, actions: p.actions.length, actionsWithClips: p.actions.filter(a => a.clips.length).length }])),
   };
 }
 

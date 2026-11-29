@@ -70,6 +70,14 @@ distintas, p. ej. `RESPAWN_MIN_TIME`). Asignación por prefijo dominante (≥ 30
 | 31 | jefe final | 1 | 19 (`SENTINEL_BOSS_*`, hipótesis por cristales) | 22 | 6 |
 | 23 | spider boss | 1 | 10 | 10 | 1 |
 
+**Estados y acciones.** Los estados de cada enemigo son los nombres de clip de su
+banco BDAE original (grunt 32, fiend 28, imp 50 en 3 bancos, red daemon 31, marine 75,
+heavy daemon 11, spider boss 30, jefe final 6). Cada parámetro `*_CHANCE`/`*_PROBABILITY`
+se asocia a los clips con la misma palabra clave (p. ej. `GRUNT_ROLL_CHANCE` ↔
+`idle_to_roll_left/right_to_idle`, `IMP_ACTION_SUMMON_PROBABILITY` ↔ `*_summon_*`).
+Esta asociación se hace por nombre: la máquina de estados real está en el ejecutable
+(pendiente hilo 4).
+
 Otras listas: jugador (7), proyectiles/armas/granadas (6), LOD y globales de
 enemigo (8), ametralladoras (17), dificultad, bloom, spider (12, sin entidad LVL
 identificada). Los parámetros cubren radios, distancias de melé/salto, daños,

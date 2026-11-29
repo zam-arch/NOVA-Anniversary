@@ -79,3 +79,13 @@ test('grafo de nivel: disparador → evento → referencias y oleadas → enemig
   assert.deepEqual([...g.waves[0].entries[0].enemies.map(e => e.kind)], ['grunt']);
   assert.equal(g.linkStats['cff.IfEnemyDead.IDEnemy'].missing, 1);
 });
+
+test('Acciones de IA: parámetros CHANCE/PROBABILITY se asocian a clips por palabra clave', async () => {
+  const { aiActions } = await import('../reverse-engineering/ai/recover-ai.mjs');
+  const a = aiActions({ X_ROLL_CHANCE: 25, X_THROW_CRATE_PROBABILITY: 20, X_SPEED: 3, X_ODD_CHANCE: 1 },
+    ['idle_to_roll_left', 'search_trow_crate_search', 'walk']);
+  assert.equal(a.length, 3);
+  assert.deepEqual(a[0].clips, ['idle_to_roll_left']);
+  assert.equal(a[1].action, 'THROW_CRATE'); assert.deepEqual(a[1].clips, ['search_trow_crate_search']);
+  assert.equal(a[2].action, null);
+});
