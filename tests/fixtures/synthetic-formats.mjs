@@ -112,7 +112,7 @@ export function buildLvl(records) {
   });
   const bodyLen = bodyParts.reduce((a, x) => a + x.length, 0) + 2;
   const out = new Uint8Array(32 + table.length + 28 + bodyLen), dv = new DataView(out.buffer);
-  dv.setUint32(0, 52691034, true); dv.setUint32(4, records.filter((r) => r.type === 1).length, true); dv.setUint32(28, table.length, true);
+  dv.setUint16(0, 90, true); dv.setUint16(2, records.length, true); dv.setUint32(4, records.filter((r) => r.type === 1).length, true); dv.setUint32(28, table.length, true);
   out.set(table, 32);
   const sub = 32 + table.length;
   dv.setUint32(sub + 12, 1, true); dv.setUint32(sub + 24, bodyLen, true);
