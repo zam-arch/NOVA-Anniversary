@@ -1,0 +1,3 @@
+
+
+function setupMenu17(){$('practice17').onclick=()=>selectMap17();$('maps17').onclick=()=>selectMap17();$('arsenal17').onclick=arsenalMenu17;$('settings17').onclick=settingsMenu17;$('fullMenu17').onclick=()=>$('full06').click();$('back17').onclick=()=>{if(!p47.mode)p47StopBroker();if(p44.mode)p44Close();if(menuSub17==='maps'&&practiceWeapon17!=='rifle')arsenalMenu17();else{$('subMenu17').hidden=true;menuSub17='';}};$('returnMenu17').onclick=openMenu17;window.addEventListener('keydown',e=>{if(!menuActive17)return;if(['KeyW','KeyA','KeyS','KeyD','KeyR','Space'].includes(e.code)){delete keys[e.code];}if(e.code==='Escape'){if(!p47.mode)p47StopBroker();if(p44.mode)p44Close();$('subMenu17').hidden=true;menuSub17='';}});openMenu17();}

@@ -1,0 +1,7 @@
+
+
+let sprint68=false,sprinting68=false;
+function sprintSpeed68(x,z,requested,allowed){return requested&&allowed&&z>.20&&z>=Math.abs(x)*.55?8.0:5.5;}
+function toggleSprint68(){if(mode===1&&arenaActive&&!blockedInput()&&!hudEdit10&&!document.body.classList.contains('weaponOpen'))sprint68=!sprint68;}
+function resetSprint68(){sprint68=false;sprinting68=false;clearTouchSprint69();const b=$('sprint69');if(b)b.hidden=true;}
+function updateMotion(dt){if(hordeFinished25()||!mode||$('debugPanel').classList.contains('open'))return;if(updateLaunch07(dt)){sprinting68=false;return;}let front=[Math.sin(yaw),0,-Math.cos(yaw)],right=[Math.cos(yaw),0,Math.sin(yaw)],x=joy[0]+pad24.x+!!keys.KeyD-!!keys.KeyA,z=-joy[1]-pad24.y+!!keys.KeyW-!!keys.KeyS;let mag=Math.hypot(x,z),n=Math.min(1,Math.max(0,(mag-.10)/.90));let requested=touchSprint69.active||sprint68||keys.ShiftLeft||keys.ShiftRight;let maxSpeed=sprintSpeed68(x,z,requested,mode===1&&arenaActive&&!airborne08&&!fireHeld&&!pad24.fire&&!keys.Space&&!reloadLeft&&!aim27&&!hudEdit10&&!blockedInput());sprinting68=maxSpeed>5.5&&n>.1;let d=mag?mul(add(mul(front,z),mul(right,x)),n/mag*maxSpeed):[0,0,0];let blend=1-Math.exp(-dt*(mag>.1?15:22));velocity[0]+=(d[0]-velocity[0])*blend;velocity[1]+=(d[2]-velocity[1])*blend;let before=pos.slice();if(mode===1){walk08(velocity[0]*dt,velocity[1]*dt);vertical08(dt);}else pos=add(pos,[velocity[0]*dt,0,velocity[1]*dt]);moveSpeed=dt>0?Math.hypot(pos[0]-before[0],pos[2]-before[2])/dt:0;}

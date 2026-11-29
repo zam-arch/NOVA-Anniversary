@@ -1,0 +1,1 @@
+window.arenaBootError30=function(msg){document.getElementById("boot30").hidden=false;document.getElementById("bootText30").textContent="Error de inicio: "+msg;};window.addEventListener("error",e=>{if(!window.arenaBootDone30)window.arenaBootError30(e.message||"Error JavaScript");});

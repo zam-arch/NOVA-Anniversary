@@ -1,0 +1,19 @@
+
+
+// Arena original gameplay prototype: no claim of recovered alien models or AI.
+let horde25={active:false,phase:'idle',wave:0,total:5,kills:0,wait:0,map:null,acc:0};
+function stopHorde25(){horde25={active:false,phase:'idle',wave:0,total:5,kills:0,wait:0,map:null,acc:0};$('hordeStatus25').hidden=true;$('hordeEnd25').hidden=true;for(let id of ['spawnBtn','training','resetRound','mode','reset','mapSelect'])$(id).disabled=false;}
+function hordeMenu25(){let box=panel17('HORDA INDIVIDUAL','horde');let p=document.createElement('p');p.textContent='Prototipo local: 5 oleadas, Fiend original con orientación, aparición y ataque revisados. Navegación local experimental; cooperativo pendiente.';box.append(p);for(let [id,name] of menuMaps17)menuButton17(box,name,'Supervivencia local · 5 oleadas',()=>startHorde25(id));}
+function startHorde25(name){if(!ASSETS.maps[name])return false;stopHorde25();arenaActive=true;if(!startTraining17(name))return false;horde25={active:true,phase:'between',wave:0,total:5,kills:0,wait:2,map:name,acc:0};targets=[];for(let id of ['spawnBtn','training','resetRound','mode','reset','mapSelect'])$(id).disabled=true;$('hordeStatus25').hidden=false;updateHordeUI25();return true;}
+function spawnWave25(){let count=Math.min(7,2+horde25.wave),spots=[],ref=groundY;for(let r of [6,4,8,3,10,2.5]){for(let i=0;i<24;i++){let a=yaw+i*Math.PI/12+horde25.wave*.13,x=pos[0]+Math.sin(a)*r,z=pos[2]-Math.cos(a)*r,y=floorAt(x,z,ref);if(y===null||Math.abs(y-ref)>.65||!canWalk(x,z,y)||spots.some(t=>Math.hypot(t.p[0]-x,t.p[2]-z)<1.4))continue;let p=[x,y+eyeHeight,z],v=sub(p,pos),d=Math.hypot(...v);if(wallHit(pos,unit(v))<d-.2)continue;spots.push({p,hp:22+8*horde25.wave,cool:0,angle:a,attack:0});if(spots.length>=count)return spots;}}return spots;}
+function finishHorde25(phase){horde25.phase=phase;releaseInputs();$('hordeEnd25').hidden=false;$('hordeTitle25').textContent=phase==='won'?'MISIÓN SUPERADA':phase==='lost'?'ESCUDO AGOTADO':'SIN PUNTO DE APARICIÓN VÁLIDO';$('hordeSummary25').textContent=`Oleada ${horde25.wave} / ${horde25.total} · ${horde25.kills} eliminaciones`;updateHordeUI25();}
+function updateHordeUI25(){if(!horde25.active)return;let h=horde25;let remaining=targets.filter(t=>!t.cool&&t.hp>0).length;let msg=h.phase==='between'?`Siguiente en ${Math.ceil(h.wait)} s`:h.phase==='fight'?`${remaining} restantes`:h.phase==='won'?'Victoria':h.phase==='lost'?'Derrota':'Sin aparición';let label=`HORDA · ${h.wave}/${h.total} · ${msg} · ${h.kills} bajas`;if($('hordeStatus25').textContent!==label)$('hordeStatus25').textContent=label;}
+function hordeFinished25(){return horde25.active&&['won','lost','blocked'].includes(horde25.phase);}
+function stepHorde25(dt){let h=horde25;if(!h.active||hordeFinished25()||blockedInput()||hudEdit10||document.body.classList.contains('weaponOpen'))return;
+ if(h.phase==='between'){h.wait=Math.max(0,h.wait-dt);if(h.wait===0){h.wave++;targets=spawnWave28();if(!targets.length){finishHorde25('blocked');return;}h.phase='fight';if(typeof fiend62Event==='function')fiend62Event(targets[0],'presence');}updateHordeUI25();return;}
+ targets=targets.filter(t=>{if(t.cool||t.hp<=0){h.kills++;return false;}return true;});
+ if(!targets.length){if(h.wave>=h.total){finishHorde25('won');return;}h.phase='between';h.wait=4;shield09=Math.min(200,shield09+25);addAmmo11('rifle',40);updateHordeUI25();return;}
+ h.acc+=dt;if(h.acc<.10){updateHordeUI25();return;}let step=Math.min(.2,h.acc);h.acc=0;
+ stepFiends28(step);
+ updateHordeUI25();}
+function setupHorde25(){$('horde25').onclick=hordeMenu25;$('hordeRetry25').onclick=()=>startHorde25(horde25.map);$('hordeMenu25').onclick=openMenu17;}

@@ -1,0 +1,2 @@
+
+const portalBtn19=document.createElement('button');portalBtn19.textContent='Vista portal Búnker (experimental)';portalBtn19.onclick=()=>{previewPortals19=!previewPortals19;portalBtn19.classList.toggle('active',previewPortals19);};$('debugPanel').append(portalBtn19);const depthBtn19=document.createElement('button');depthBtn19.textContent='Profundidad Búnker: mejorada';depthBtn19.onclick=()=>{depthBunker19=!depthBunker19;depthBtn19.textContent=depthBunker19?'Profundidad Búnker: mejorada':'Profundidad Búnker: anterior';};$('debugPanel').append(depthBtn19);

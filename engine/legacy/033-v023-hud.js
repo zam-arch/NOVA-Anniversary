@@ -1,0 +1,1 @@
+let autoHud23=true,hudSnapshotAuto23=true;

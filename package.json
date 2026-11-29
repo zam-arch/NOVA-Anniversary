@@ -14,7 +14,11 @@
     "guard": "node tools/guard/publish-guard.mjs",
     "pipeline": "node tools/pipeline/run.mjs --ipa local/originals/nova-ipad-1.0.6.ipa --out local/converted",
     "inventory": "node tools/migration/inventory.mjs",
-    "split-monolith": "node tools/migration/split-monolith.mjs"
+    "split-monolith": "node tools/migration/split-monolith.mjs",
+    "modularize": "node tools/migration/modularize.mjs local/monolith/v0.112 engine/legacy --data-threshold 1024",
+    "build": "node tools/build/assemble.mjs",
+    "qa:browser": "node tools/qa/browser-regression.mjs local/build/Nova-Arena-v0.112.html --compare local/Nova-Arena-v0.112.html --out local/qa/latest",
+    "status": "node tools/status/matrix.mjs"
   },
   "devDependencies": {
     "acorn": "8.14.0"

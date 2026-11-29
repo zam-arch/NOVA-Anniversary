@@ -1,0 +1,21 @@
+
+
+const campaignMechanismMaterials104=/*@nap:literal-17@*/0;
+/* Campaign exploration, original coordinates (Z up). Conservative walking prototype. */
+function exploreWorld104(geometry,bindings,mechanisms){
+ const dec=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),raw=dec(geometry.collision,Float32Array),tris=[],grid=new Map(),cell=600;
+ const key=(x,y)=>Math.floor(x/cell)+','+Math.floor(y/cell);
+ function add(t){const lo=[0,1,2].map(k=>Math.min(...t.map(v=>v[k]))),hi=[0,1,2].map(k=>Math.max(...t.map(v=>v[k]))),id=tris.length;tris.push({t,lo,hi});for(let x=Math.floor(lo[0]/cell);x<=Math.floor(hi[0]/cell);x++)for(let y=Math.floor(lo[1]/cell);y<=Math.floor(hi[1]/cell);y++){const k=x+','+y;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(id);}}
+ for(let i=0;i<raw.length;i+=9)add([0,3,6].map(j=>Array.from(raw.subarray(i+j,i+j+3))));
+ const nearby=(x,y,r=0)=>{if(!r)return (grid.get(key(x,y))||[]).map(i=>tris[i]);const ids=new Set();for(let a=Math.floor((x-r)/cell);a<=Math.floor((x+r)/cell);a++)for(let b=Math.floor((y-r)/cell);b<=Math.floor((y+r)/cell);b++)for(const i of grid.get(a+','+b)||[])ids.add(i);return [...ids].map(i=>tris[i]);};
+ const by=new Map(bindings.entities.map(e=>[e.id,e]));const doors=mechanisms.doors.map(d=>{const e={...by.get(d.id),...d};return {e,model:mechanisms.models[d.model],phase:0,parts:spatialParts103(e,mechanisms.models[d.model],0)};});
+ function floor(x,y,z,up=35,down=100){let best=null;for(const a of nearby(x,y)){if(a.hi[2]<z-down||a.lo[2]>z+up)continue;const [v,w,u]=a.t,ax=w[0]-v[0],ay=w[1]-v[1],az=w[2]-v[2],bx=u[0]-v[0],by=u[1]-v[1],bz=u[2]-v[2],det=ax*by-ay*bx;if(Math.abs(det)<1e-5||Math.hypot(ay*bz-az*by,az*bx-ax*bz)>Math.abs(det)*.8)continue;const s=((x-v[0])*by-(y-v[1])*bx)/det,t=(ax*(y-v[1])-ay*(x-v[0]))/det;if(s< -1e-6||t< -1e-6||s+t>1.000001)continue;const h=v[2]+s*az+t*bz;if(h<=z+up&&h>=z-down&&(best===null||h>best))best=h;}return best;}
+ // Exact closest point on triangle via region tests (Ericson); no dependence on winding.
+ function dist2(p,a,b,c){const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),ab=sub(b,a),ac=sub(c,a),ap=sub(p,a),d1=dot(ab,ap),d2=dot(ac,ap);const sq=v=>dot(v,v),edge=(v,w,t)=>sq(v.map((x,i)=>x-w[i]*t));if(d1<=0&&d2<=0)return sq(ap);const bp=sub(p,b),d3=dot(ab,bp),d4=dot(ac,bp);if(d3>=0&&d4<=d3)return sq(bp);const vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0)return edge(ap,ab,d1/(d1-d3||1));const cp=sub(p,c),d5=dot(ab,cp),d6=dot(ac,cp);if(d6>=0&&d5<=d6)return sq(cp);const vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0)return edge(ap,ac,d2/(d2-d6||1));const va=d3*d6-d5*d4;if(va<=0&&d4-d3>=0&&d5-d6>=0)return edge(bp,sub(c,b),(d4-d3)/(d4-d3+d5-d6||1));const den=va+vb+vc;if(Math.abs(den)<1e-9)return Math.min(sq(ap),sq(bp),sq(cp));return sq(ap.map((x,i)=>x-ab[i]*vb/den-ac[i]*vc/den));}
+ const radius=32,height=170,centers=[34,60,86,112,136];
+ function clear(p){const [x,y,z]=p,rr=radius*radius;for(const a of nearby(x,y,radius)){if(a.hi[2]<z+2||a.lo[2]>z+height)continue;for(const h of centers)if(dist2([x,y,z+h],...a.t)<rr-1e-4)return false;}for(const d of doors){if(Math.hypot(x-d.e.position[0],y-d.e.position[1])>1800||Math.abs(z-d.e.position[2])>1000)continue;for(const a of d.parts)for(let i=0;i<a.indices.length;i+=3){const t=a.indices.slice(i,i+3).map(k=>a.vertices[k]);for(const h of centers)if(dist2([x,y,z+h],...t)<rr-1e-4)return false;}}return true;}
+ function step(p,dx,dy){if(![...p,dx,dy].every(Number.isFinite))return p.slice();const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/12));if(n>1000)return p.slice();let out=p.slice();for(let i=0;i<n;i++){const x=out[0]+dx/n,y=out[1]+dy/n,z=floor(x,y,out[2]);if(z===null||!clear([x,y,z]))break;out=[x,y,z];}return out;}
+ const candidates=bindings.entities.filter(e=>e.type===69).map(e=>{const [x,y,z]=e.position,h=floor(x,y,z,100,200),p=h===null?null:[x,y,h];return {id:e.id,source:e.position,p,valid:!!p&&clear(p)};});
+ function setDoor(d,phase,p){const old=d.parts;d.parts=spatialParts103(d.e,d.model,phase);if(p&&!clear(p)){d.parts=old;return false;}d.phase=phase;return true;}
+ return {tris,nearby,floor,clear,step,candidates,doors,setDoor,dist2};
+}

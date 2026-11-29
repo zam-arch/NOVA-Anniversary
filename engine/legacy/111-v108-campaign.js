@@ -1,0 +1,36 @@
+
+
+/* v0.108: textured first-person campaign renderer. Original Z-up coordinates. */
+function campaignProjection108(v,eye,yaw,pitch,aspect){
+ const x=v[0]-eye[0],y=v[1]-eye[1],z=v[2]-eye[2],c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch),d=x*c+y*s;
+ const w=d*a+z*b,near=12,far=5000,f=360/210;
+ return [(-x*s+y*c)*f/aspect,(z*a-d*b)*f,((far+near)*w-2*far*near)/(far-near),w];
+}
+function campaignMeshes108(geometry,materialData){
+ const decode=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+ return geometry.sectors.map(g=>{const v=decode(g.positions,Float32Array),ix=decode(g.indices,Uint16Array),m=materialData.materials[g.name+'.bdae'];if(!m||m.vertices!==v.length/3||m.indexCount!==ix.length)throw Error('Material incompatible: '+g.name);const uv=decode(m.uv,Float32Array);if(uv.length!==v.length/3*2)throw Error('UV incompatible: '+g.name);let end=0;for(const a of m.groups){if(a.start!==end||a.count%3||a.count<0||a.start+a.count>ix.length)throw Error('Grupo incompatible: '+g.name);end+=a.count;}if(end!==ix.length)throw Error('Grupos incompletos: '+g.name);const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<v.length;i++){const k=i%3;lo[k]=Math.min(lo[k],v[i]);hi[k]=Math.max(hi[k],v[i]);}return {id:g.id,v,ix,uv,groups:m.groups,lo,hi};});
+}
+const campaignVertex108=`#version 300 es
+in vec3 aPos;in vec2 aUV;uniform vec3 eye;uniform vec4 angles;uniform float aspect,flipV;out vec2 uv;out float depth;
+void main(){vec3 v=aPos-eye;float d=v.x*angles.x+v.y*angles.y;float w=d*angles.z+v.z*angles.w;float f=360.0/210.0;gl_Position=vec4((-v.x*angles.y+v.y*angles.x)*f/aspect,(v.z*angles.z-d*angles.w)*f,(5012.0*w-120000.0)/4988.0,w);uv=vec2(aUV.x,mix(aUV.y,1.0-aUV.y,flipV));depth=w;}`;
+const campaignFragment108=`#version 300 es
+precision mediump float;in vec2 uv;in float depth;uniform sampler2D tex;uniform vec3 solid;uniform bool textured;out vec4 color;
+void main(){vec3 rgb=textured?texture(tex,uv).rgb:solid;float f=clamp(1.0-depth/6500.0,0.38,1.0);color=vec4(rgb*f,1.0);}`;
+function campaignRenderer108(canvas,geometry,materials,world,redraw){
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true});if(!gl)return null;
+ let disposed=false;const buffers=[],textures=[],vaos=[],shaders=[];let program=null;
+ function dispose(){if(disposed)return;disposed=true;for(const x of buffers)gl.deleteBuffer(x);for(const x of textures)gl.deleteTexture(x);for(const x of vaos)gl.deleteVertexArray(x);for(const x of shaders)gl.deleteShader(x);if(program)gl.deleteProgram(program);}
+ try{
+ function shader(type,code){const s=gl.createShader(type);shaders.push(s);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+ program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,campaignVertex108));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,campaignFragment108));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const ap=gl.getAttribLocation(program,'aPos'),au=gl.getAttribLocation(program,'aUV'),un={};for(const k of ['eye','angles','aspect','flipV','tex','solid','textured'])un[k]=gl.getUniformLocation(program,k);
+ function buffer(target,data,usage){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,data,usage);return b;}
+ const meshes=campaignMeshes108(geometry,materials).map(m=>{const vao=gl.createVertexArray();vaos.push(vao);gl.bindVertexArray(vao);buffer(gl.ARRAY_BUFFER,m.v,gl.STATIC_DRAW);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,0,0);buffer(gl.ARRAY_BUFFER,m.uv,gl.STATIC_DRAW);gl.enableVertexAttribArray(au);gl.vertexAttribPointer(au,2,gl.FLOAT,false,0,0);buffer(gl.ELEMENT_ARRAY_BUFFER,m.ix,gl.STATIC_DRAW);return {...m,vao};});
+ const doorMeshes=new Map();for(const d of [...world.doors,...(world.lifts||[])]){if(doorMeshes.has(d.e.model))continue;doorMeshes.set(d.e.model,mechanismMesh110(d.model,mechanismData110[d.e.model]).map(m=>{const vao=gl.createVertexArray();vaos.push(vao);gl.bindVertexArray(vao);const pos=buffer(gl.ARRAY_BUFFER,new Float32Array(m.uv.length/2*3),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,0,0);buffer(gl.ARRAY_BUFFER,m.uv,gl.STATIC_DRAW);gl.enableVertexAttribArray(au);gl.vertexAttribPointer(au,2,gl.FLOAT,false,0,0);buffer(gl.ELEMENT_ARRAY_BUFFER,m.ix,gl.STATIC_DRAW);return {...m,vao,pos};}));}gl.bindVertexArray(null);
+ const cache=new Map();let loaded=0,failed=0;function texture(name){if(cache.has(name))return cache.get(name);const t=gl.createTexture();textures.push(t);cache.set(name,t);gl.bindTexture(gl.TEXTURE_2D,t);const src=materials.textures[name]||campaignMechanismMaterials104.textures[name];gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(src?[65,78,90,255]:[180,45,160,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);if(src){const img=new Image();img.onload=()=>{if(disposed||gl.isContextLost())return;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);loaded++;redraw();};img.onerror=()=>{if(!disposed){failed++;redraw();}};img.src=src;}return t;}
+ gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(.025,.055,.085,1);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(un.tex,0);
+ function draw(p,yaw,pitch,flip){if(disposed||gl.isContextLost())return {lost:true,loaded,failed,groups:0};const eye=[p[0],p[1],p[2]+156];gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniform3fv(un.eye,eye);gl.uniform4f(un.angles,Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));gl.uniform1f(un.aspect,canvas.width/canvas.height);gl.uniform1f(un.flipV,flip?1:0);gl.uniform1i(un.textured,1);let groups=0;for(const m of meshes){if(m.lo.some((x,k)=>x>eye[k]+5000||m.hi[k]<eye[k]-5000))continue;gl.bindVertexArray(m.vao);for(const g of m.groups){gl.bindTexture(gl.TEXTURE_2D,texture(g.images[0]));gl.drawElements(gl.TRIANGLES,g.count,gl.UNSIGNED_SHORT,g.start*2);groups++;}}
+ let doorGroups=0;for(const d of [...world.doors,...(world.lifts||[])]){if(Math.hypot(...d.e.position.map((x,i)=>x+(i===2?(d.offset||0):0)-eye[i]))>3500)continue;const parts=doorMeshes.get(d.e.model);for(let i=0;i<parts.length;i++){const a=parts[i];gl.bindVertexArray(a.vao);gl.bindBuffer(gl.ARRAY_BUFFER,a.pos);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(d.parts[i].vertices.flat()));for(const g of a.groups){gl.bindTexture(gl.TEXTURE_2D,texture(g.images[0]));gl.drawElements(gl.TRIANGLES,g.count,gl.UNSIGNED_SHORT,g.start*2);doorGroups++;}}}gl.bindVertexArray(null);return {loaded,failed,groups,doorGroups};}
+ return {draw,dispose};
+ }catch(e){dispose();console.warn('Campaña WebGL2:',e.message);return null;}
+}

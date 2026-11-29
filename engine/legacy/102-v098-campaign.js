@@ -1,0 +1,17 @@
+
+const campaignGeometryData98=/*@nap:literal-13@*/0;
+/* CAMPAIGN98 VIEWER START */
+function campaignGeometry98(box){
+ const data=campaignGeometryData98, wrap=document.createElement('section');wrap.className='geometry98';box.append(wrap);
+ wrap.innerHTML='<p>Ensamblaje geométrico experimental · 34 instancias · sin eventos ni texturas.</p><div class="toolbar98"><label>Sector <select id="sector98"><option value="all">Todos</option></select></label><label>Vista <select id="view98"><option value="top">Superior</option><option value="side">Lateral</option><option value="iso">Isométrica</option></select></label><label><input id="mesh98" type="checkbox" checked> Mallas</label><label><input id="col98" type="checkbox" checked> Colisión</label></div><canvas id="canvas98" width="900" height="500" aria-label="Visor geométrico de la primera misión"></canvas><p id="info98"></p>';
+ const el=id=>wrap.querySelector('#'+id),sel=el('sector98'),cv=el('canvas98'),ctx=cv.getContext('2d');if(!ctx){el('info98').textContent='Canvas no disponible';return;}
+ const decode=(s,T)=>new T(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer);const sectors=data.sectors.map(g=>({...g,v:decode(g.positions,Float32Array),ix:decode(g.indices,Uint16Array)}));const col=decode(data.collision,Float32Array);
+ for(const g of sectors){const opt=document.createElement('option');opt.value=String(g.id);opt.textContent=g.id+' · '+g.name;sel.append(opt);}
+ function draw(){const list=sectors.filter(g=>sel.value==='all'||String(g.id)===sel.value),view=el('view98').value,mesh=el('mesh98').checked,collision=el('col98').checked;
+ const project=(x,y,z)=>view==='side'?[x,-z]:view==='iso'?[(x-y)*.707,-(x+y)*.35-z*.85]:[x,-y];let lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];function bounds(v){for(let i=0;i<v.length;i+=3){let q=project(v[i],v[i+1],v[i+2]);for(let k=0;k<2;k++){lo[k]=Math.min(lo[k],q[k]);hi[k]=Math.max(hi[k],q[k]);}}}for(const g of list)bounds(g.v);if(sel.value==='all'&&collision)bounds(col);
+ const scale=Math.min(840/Math.max(1,hi[0]-lo[0]),440/Math.max(1,hi[1]-lo[1]));const mid=lo.map((v,i)=>(v+hi[i])/2);const xy=(v,i)=>{let q=project(v[i*3],v[i*3+1],v[i*3+2]);return [450+(q[0]-mid[0])*scale,250+(q[1]-mid[1])*scale]};ctx.fillStyle='#06121e';ctx.fillRect(0,0,900,500);ctx.strokeStyle='#173142';ctx.lineWidth=1;for(let x=0;x<900;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,500);ctx.stroke();}for(let y=0;y<500;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke();}
+ function path(v,ix){ctx.beginPath();for(let i=0;i<(ix?ix.length:v.length/3);i+=3){const a=xy(v,ix?ix[i]:i),b=xy(v,ix?ix[i+1]:i+1),c=xy(v,ix?ix[i+2]:i+2);ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.closePath();}ctx.stroke();}
+ if(mesh){ctx.strokeStyle='#4297be88';ctx.lineWidth=.7;for(const g of list)path(g.v,g.ix);}if(collision){ctx.strokeStyle='#e9be6caa';ctx.lineWidth=.9;path(col,null);}el('info98').textContent=`${list.length} sectores · ${list.reduce((s,g)=>s+g.triangles,0).toLocaleString('es')} triángulos de malla · ${data.collisionTriangles} triángulos de colisión globales. Azul: malla; ámbar: colisión. La alineación es provisional.`;}
+ for(const id of ['sector98','view98','mesh98','col98'])el(id).addEventListener('change',draw);draw();
+}
+function campaignOpenGeometry98(){const box=panel17('MISIÓN 01 · GEOMETRÍA EXP','mission98');campaignGeometry98(box);menuButton17(box,'VOLVER A LA FICHA','',()=>campaignMission93(1));}
