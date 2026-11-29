@@ -12,7 +12,7 @@
   // Generador (hallazgo del hilo 4 en el ejecutable, confirmado aquí contra la
   // tabla empírica en las 1024 posiciones y en las 18 colas): LCG
   // s = s*1664525 + 1013904223, reiniciado cada 4096 bytes; 6 estados por
-  // palabra: e0 bit16 = sentido (1 rotl), (e1>>16 & 0x7fff) mod bits = giro,
+  // palabra: e0 bit16 = sentido (1 rotl), (e1>>16) mod bits = giro,
   // (e2..e5 >> 16) & 255 = bytes de clave (el primero es el más significativo).
   // La cola de n=1..3 bytes usa los mismos estados con bits = 8n y n bytes de
   // clave. Una tabla derivada de pares no trae `tail`: la cola queda sin descifrar.
@@ -70,7 +70,7 @@
     const key = new Uint32Array(GL_SLOTS), rot = new Uint8Array(GL_SLOTS);
     const dir = new Uint8Array(GL_SLOTS), rotRaw = new Uint16Array(GL_SLOTS), keyBytes = new Uint8Array(GL_SLOTS * 4);
     for (let i = 0; i < GL_SLOTS; i++) {
-      dir[i] = (next() >>> 16) & 1; rotRaw[i] = (next() >>> 16) & 0x7fff;
+      dir[i] = (next() >>> 16) & 1; rotRaw[i] = next() >>> 16; // 16 bits completos: el binario hace (s>>16) % bits
       let k = 0;
       for (let j = 0; j < 4; j++) { keyBytes[i * 4 + j] = (next() >>> 16) & 255; k = (k * 256 + keyBytes[i * 4 + j]) >>> 0; }
       const r = rotRaw[i] % 32;
