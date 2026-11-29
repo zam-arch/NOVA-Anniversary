@@ -54,7 +54,7 @@ npm run guard            # bloquea IPA, binarios, base64 incrustado, rutas priva
 npm run inventory -- <zip transferencia> --md local/inv.md
 npm run split-monolith -- split Nova-Arena-v0.112.html local/monolith/v0.112
 npm run split-monolith -- coverage local/monolith/v0.112
-node tools/analysis/bind-probe.mjs local/<modelo>.skin56.json
+node tools/analysis/bind-probe.mjs local/<modelo>.skin56.json   # solo si reposo == bind
 ```
 
 ## Resultados verificados (2026-11-29, IPA SHA-256 `8fa64d21…6772`)

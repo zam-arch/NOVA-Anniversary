@@ -1,7 +1,8 @@
 // Bind-pose consistency probe. For a skinned model, the rest pose must reproduce the bind pose:
 //   G_i(rest) · inverseBind_i ≈ I   (when bindShape is folded separately)
-// Comparing the residual under several matrix conventions tells which interpretation the
-// original data supports, instead of guessing (STATUS.md priority 1). Uses the real skin56 runtime
+// VALID ONLY when node rest transforms equal the bind pose. In the N.O.V.A. IPA they do not
+// (differences up to 116 units, verified by the BDAE thread), so for real data compare against the
+// baked poses instead. The conjugated skin56TRS convention is certified that way. Uses the real skin56 runtime
 // for the current convention and independent re-implementations for the alternatives.
 import {loadLegacy} from '../lib/legacy.mjs';
 
