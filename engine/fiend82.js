@@ -1,0 +1,9 @@
+/* FIEND82 RUNTIME START */
+function fiend82Array(s,integer=false){const raw=atob(s),b=new Uint8Array(raw.length);for(let i=0;i<b.length;i++)b[i]=raw.charCodeAt(i);if(b.length%4)throw Error('invalid track bytes');const d=new DataView(b.buffer);return Array.from({length:b.length/4},(_,i)=>integer?d.getInt32(i*4,true):d.getFloat32(i*4,true));}
+function fiend82Prepare(bank){return bank.tracks.map(t=>{const times=fiend82Array(t.times,true),values=fiend82Array(t.values);if(times.length!==t.keys||values.length!==t.keys*t.components)throw Error('invalid track size');return {...t,times,values};});}
+function fiend82Key(t,time){let lo=0,hi=t.keys;while(lo<hi){const m=(lo+hi)>>1;if(t.times[m]<=time)lo=m+1;else hi=m;}const n=t.components,i=Math.max(0,lo-1),j=Math.min(t.keys-1,lo),a=t.values.slice(i*n,(i+1)*n);if(i===j)return a;const b=t.values.slice(j*n,(j+1)*n),f=(time-t.times[i])/(t.times[j]-t.times[i]),rot=t.kind==='rotation',sgn=rot&&a.reduce((s,v,k)=>s+v*b[k],0)<0?-1:1,q=a.map((v,k)=>(1-f)*v+f*sgn*b[k]);if(rot){const norm=Math.hypot(...q);return q.map(v=>v/norm);}return q;}
+function fiend82Sample(data,tracks,time){if(!Number.isFinite(time))throw Error('invalid time');const f=data.skin,local=f.rest.map(x=>x.slice());for(const t of tracks){const off={translation:0,rotation:3,scale:7}[t.kind];const q=fiend82Key(t,time);local[t.node].splice(off,q.length,...q);}const globals=skin56Globals(f,local);return {positions:skin56Pose(f,globals),root:local[data.root].slice(0,3)};}
+function fiend82Ratios(data,positions){return data.edges.map(([a,b],i)=>Math.hypot(...positions[a].map((x,j)=>x-positions[b][j]))/data.lengths[i]);}
+function fiend82Display(p,clip){return p.positions.map(v=>[v[0]-p.root[0],v[1]-p.root[1],v[2]-clip.floor]);}
+function fiend82FrameTime(clip,elapsed,loop){const d=clip.end-clip.start;return clip.start+(loop?((elapsed%d)+d)%d:Math.max(0,Math.min(d,elapsed)));}
+/* FIEND82 RUNTIME END */
