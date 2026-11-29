@@ -9,8 +9,13 @@
   // Cifrado de los .bin de entities.pack (consts.bin, effects.bin, minijuegos).
   // Hecho verificado con 33 pares xml/bin del IPA 1.0.6:
   //   C[i] = rotl32(P[i] XOR K[i mod 1024], R[i mod 1024])   (palabras u32 LE)
-  // Los 0–3 bytes finales (longitud no múltiplo de 4) usan otra regla aún no
-  // resuelta; se copian sin descifrar y se señalan en el resultado.
+  // Generador (hallazgo del hilo 4 en el ejecutable, confirmado aquí contra la
+  // tabla empírica en las 1024 posiciones y en las 18 colas): LCG
+  // s = s*1664525 + 1013904223, reiniciado cada 4096 bytes; 6 estados por
+  // palabra: e0 bit16 = sentido (1 rotl), (e1>>16 & 0x7fff) mod bits = giro,
+  // (e2..e5 >> 16) & 255 = bytes de clave (el primero es el más significativo).
+  // La cola de n=1..3 bytes usa los mismos estados con bits = 8n y n bytes de
+  // clave. Una tabla derivada de pares no trae `tail`: la cola queda sin descifrar.
   // ---------------------------------------------------------------------------
   const GL_SLOTS = 1024;
   const rotl = (v, r) => (r ? ((v << r) | (v >>> (32 - r))) >>> 0 : v >>> 0);
@@ -41,12 +46,38 @@
                         : (rotr(w[i], table.rot[s]) ^ table.key[s]) >>> 0;
       dv.setUint32(i * 4, v, true);
     }
-    const tail = src.length - w.length * 4;
+    let tail = src.length - w.length * 4;
     out.set(src.subarray(w.length * 4), w.length * 4);
+    if (tail && table.tail) {
+      const s = w.length % GL_SLOTS, n = tail, bits = 8 * n, m = (1 << bits) - 1, t = table.tail;
+      let v = 0, k = 0;
+      for (let j = 0; j < n; j++) { v |= src[w.length * 4 + j] << (8 * j); k = (k << 8) | t.keyBytes[s * 4 + j]; }
+      const r = t.rotRaw[s] % bits, left = t.dir[s] === 1;
+      const rot = (x, l) => (r ? (l ? ((x << r) | (x >>> (bits - r))) : ((x >>> r) | (x << (bits - r)))) & m : x);
+      const o = encrypt ? rot((v ^ k) & m, left) : (rot(v, !left) ^ k) & m;
+      for (let j = 0; j < n; j++) out[w.length * 4 + j] = (o >>> (8 * j)) & 255;
+      tail = 0;
+    }
     return { data: out, undecodedTail: tail };
   }
   const glDecrypt = (b, t) => glTransform(b, t, false);
   const glEncrypt = (b, t) => glTransform(b, t, true);
+
+  // Tabla completa (con colas) a partir de la semilla del generador.
+  function glTableFromSeed(seed) {
+    let st = seed >>> 0;
+    const next = () => (st = (Math.imul(st, 1664525) + 1013904223) >>> 0);
+    const key = new Uint32Array(GL_SLOTS), rot = new Uint8Array(GL_SLOTS);
+    const dir = new Uint8Array(GL_SLOTS), rotRaw = new Uint16Array(GL_SLOTS), keyBytes = new Uint8Array(GL_SLOTS * 4);
+    for (let i = 0; i < GL_SLOTS; i++) {
+      dir[i] = (next() >>> 16) & 1; rotRaw[i] = (next() >>> 16) & 0x7fff;
+      let k = 0;
+      for (let j = 0; j < 4; j++) { keyBytes[i * 4 + j] = (next() >>> 16) & 255; k = (k * 256 + keyBytes[i * 4 + j]) >>> 0; }
+      const r = rotRaw[i] % 32;
+      key[i] = k; rot[i] = dir[i] ? r : (32 - r) % 32;
+    }
+    return { key, rot, tail: { dir, rotRaw, keyBytes } };
+  }
 
   // Deriva K y R para cada una de las 1024 posiciones a partir de pares
   // conocidos {plain, cipher} de igual longitud. Lanza si queda alguna posición
@@ -312,7 +343,7 @@
   }
 
   root.NovaAIFormats = {
-    GL_SLOTS, rotl, rotr, glDecrypt, glEncrypt, deriveGLTable, decodeText, parseXmlFragments,
+    GL_SLOTS, rotl, rotr, glDecrypt, glEncrypt, deriveGLTable, glTableFromSeed, decodeText, parseXmlFragments,
     parseConsts, labelConstLists, parseCFF, attrReference, readLVL, ENTITY_KINDS, ENEMY_TYPES: [...ENEMY_TYPES], LINKS,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -129,3 +129,22 @@ test('NAP: assets event/ai cumplen el contrato mínimo del hilo 5', { skip }, as
   for (const a of ai) { assert.equal(typeof a.archetype, 'string'); assert.ok(a.states.every(s => typeof s.name === 'string')); }
   assert.ok(ai.find(a => a.archetype === 'grunt').states.some(s => s.name === 'detect'));
 });
+
+// Semilla publicada por el hilo 4 (análisis estático de NovaHD). Contraste independiente:
+// la tabla empírica (derivada solo de pares xml/bin) debe coincidir con la del generador.
+const GL_SEED = 0x2f297182;
+test('GL: la tabla empírica coincide con el generador LCG del ejecutable y las colas se descifran', { skip }, async () => {
+  const { r } = await data();
+  const { F } = await import('../reverse-engineering/ai/load-engine.mjs');
+  const t = F.glTableFromSeed(GL_SEED);
+  assert.deepEqual([...t.key], [...r.gl.table.key]);
+  assert.deepEqual([...t.rot], [...r.gl.table.rot]);
+  const z = r.ipa.packs.get('entities');
+  let tails = 0;
+  for (const n of z.names().filter(n => n.endsWith('.xml') && z.has(n.slice(0, -4) + '.bin'))) {
+    const p = z.read(n), d = F.glDecrypt(z.read(n.slice(0, -4) + '.bin'), t);
+    assert.equal(d.undecodedTail, 0); assert.equal(Buffer.compare(Buffer.from(d.data), p), 0, n);
+    if (p.length % 4) tails++;
+  }
+  assert.equal(tails, 18);
+});

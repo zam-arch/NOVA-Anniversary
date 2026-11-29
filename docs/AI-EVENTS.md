@@ -9,7 +9,7 @@ con contenido original se generan en `local/extracted/ai/` (ignorado por Git).
 
 ```
 node reverse-engineering/ai/recover-ai.mjs local/originals/nova-ipad-1.0.6.ipa --out local/extracted/ai
-npm test        # 15 pruebas sintéticas nuevas + 11 locales (se saltan si falta el IPA; NOVA_IPA=ruta para otra ubicación)
+npm test        # 16 pruebas sintéticas nuevas + 13 locales (se saltan si falta el IPA; NOVA_IPA=ruta para otra ubicación)
 ```
 
 Sin dependencias (Node ≥ 22; lector ZIP propio). Salidas locales: `summary.json`
@@ -44,12 +44,13 @@ Sin dependencias (Node ≥ 22; lector ZIP propio). Salidas locales: `summary.jso
 - `consts.bin` (longitud múltiplo de 4) se descifra completo: XML UTF-16 con
   354 `<param name value list default/>` en 17 listas. SHA-256 del texto:
   `a1f234e4…5eb4`. Hash de la tabla (K‖R): `78d44c39…8395`.
-- **Pendiente**: los 1–3 bytes finales cuando la longitud no es múltiplo de 4 usan
-  otra regla (depende del contenido; no es XOR). No afecta a `consts.bin`. Para
-  cerrar esto y localizar el generador de la tabla hace falta el desensamblado
-  (hilo 4, Ghidra). La tabla no está almacenada literalmente en `NovaHD`.
-- La tabla **no se publica**: `deriveGLTable` la reconstruye en local desde los
-  pares del IPA del usuario.
+- **Generador confirmado** (hilo 4, análisis estático): LCG `s·1664525 + 1013904223`
+  reiniciado cada 4096 bytes, 6 estados por palabra (sentido, giro, 4 bytes de clave).
+  `glTableFromSeed(seed)` lo implementa; la prueba local comprueba que la tabla empírica
+  coincide en las 1024 posiciones y que con el generador se descifran los 33 pares
+  completos, incluidas las 18 colas de 1–3 bytes (misma rotación dentro de 8n bits).
+- El código no incrusta la tabla: `deriveGLTable` la reconstruye desde los pares del
+  IPA del usuario; la semilla solo aparece en la prueba local como constante de contraste.
 
 ## 2. Parámetros originales de IA (`consts`)
 

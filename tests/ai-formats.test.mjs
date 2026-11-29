@@ -126,3 +126,18 @@ test('LVL: registros, transformaciones, cadenas y enlaces', () => {
   const bad = bytes.slice(); bad[0] = 0x59;
   assert.throws(() => F.readLVL(bad), /version/);
 });
+
+test('GL: tabla por semilla cifra y descifra colas de 1–3 bytes', () => {
+  const t = F.glTableFromSeed(12345), r = prng(4);
+  for (const n of [4097, 4098, 4099, 5, 6, 7, 8]) {
+    const plain = ascii(r, n), enc = F.glEncrypt(plain, t);
+    assert.equal(enc.undecodedTail, 0);
+    const dec = F.glDecrypt(enc.data, t);
+    assert.equal(dec.undecodedTail, 0);
+    assert.deepEqual([...dec.data], [...plain]);
+  }
+  // La derivación desde pares reproduce K y R de la tabla generada.
+  const pairs = Array.from({ length: 4 }, () => { const plain = ascii(r, 8192); return { plain, cipher: F.glEncrypt(plain, t).data }; });
+  const d = F.deriveGLTable(pairs);
+  assert.deepEqual([...d.key], [...t.key]); assert.deepEqual([...d.rot], [...t.rot]);
+});
