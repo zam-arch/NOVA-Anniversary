@@ -26,7 +26,7 @@ test('original: every BDAE parses with the static decoder', { skip }, () => {
   assert.equal(n, 1271);
 });
 
-test('original: 19 LVL files walk to the 2-byte terminator; 21 COL sizes exact', { skip }, () => {
+test('original: all 21 LVL files walk to the 2-byte terminator; 21 COL sizes exact', { skip }, () => {
   const { packs } = source();
   let lvl = 0, col = 0;
   const unsupported = [];
@@ -34,8 +34,8 @@ test('original: 19 LVL files walk to the 2-byte terminator; 21 COL sizes exact',
     if (f.endsWith('.lvl')) { try { parseLvl(packs.read(p, f)); lvl++; } catch { unsupported.push(f); } }
     if (f.endsWith('.col')) { parseCol(packs.read(p, f)); col++; }
   }
-  assert.equal(lvl, 19);
-  assert.deepEqual(unsupported.sort(), ['level_mp.lvl', 'untitled.lvl']);
+  assert.equal(lvl, 21);
+  assert.deepEqual(unsupported, []);
   assert.equal(col, 21);
 });
 

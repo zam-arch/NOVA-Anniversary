@@ -7,7 +7,7 @@ Rama `feature/maps-materials-collision`. Fuente: IPA local 1.0.6 (SHA-256 `8fa64
 | Sistema | Extraído | Decodificado | Interpretado | Integrado | Verificado |
 |---|---|---|---|---|---|
 | BDAE estático (imágenes, efectos, materiales, mallas rígidas, nodos, instancias) | sí (1271/1271) | sí | sí, salvo campos marcados `raw` | decodificador JS en `engine/formats/` (aún no conectado al render de campaña) | estructura: los 1271 archivos pasan validación de límites; semántica: ver abajo |
-| LVL (registros de nivel) | 21 | 19/21 (`level_mp`, `untitled` sin soporte) | tipos con malla catalogados (`RECORD_TYPES`); 59 tipos vistos | ensamblaje estático `level-assembly.js` | transformaciones verificadas contra COL |
+| LVL (registros de nivel) | 21 | 21/21 (los prototipos `level_mp` y `untitled` usan subcabecera de 24 bytes) | tipos con malla catalogados (`RECORD_TYPES`); 59 tipos vistos | ensamblaje estático `level-assembly.js` | transformaciones verificadas contra COL |
 | COL (colisión) | 21 | 21/21 (tamaño exacto `4 + 36·n`) | sopa de triángulos sin materiales; **es la unión de las mallas `<sector>_col.bdae` colocadas por el LVL** | `TriangleGrid` (distancia y raycast) | 98–100 % de vértices coinciden a < 0,05 unidades |
 | Texturas BTEX (PVRTC2/4, RGBA4444) y TGA | sí | sí, nivel superior y mips | flags de cabecera PVR v2 | decodificador JS | PVRTC JS idéntico byte a byte a la referencia C de v0.105 en 448/448 texturas |
 | Lightmaps | sí | sí | textura en la ranura *ambient* con `CHANNEL2` → `uv1` | `classifyMaterial` + GLSL de referencia | correlación nombres `*_LightingMap.tga` 100 %; factor de modulación **no verificado** |
@@ -62,3 +62,17 @@ Texturas no encontradas en el IPA: `consola_container.tga`, `consola_door.tga`, 
 - Orientación vertical de PVR frente a TGA (TGA declara origen abajo-izquierda; PVR sin flag de volteo).
 - Tipos LVL 2, 3, 32 (`portal.bdae`, 322 instancias, probablemente portales de visibilidad) y LVL `level_mp`/`untitled`.
 - Conectar `buildBatches` al renderer WebGL 2 de campaña (el motor completo v0.112 aún no está en el repositorio).
+
+## Archivo recuperado: niveles y geometría que el ejecutable no usa
+
+El ejecutable (`NovaHD`, cadenas en 0x3a178c) lista como multijugador `ship_mp2`, `jr_mp_01`, `mp_bunker_01`, `mp_winter_01`, `mp_mono_01`, y carga por nombre los 13 `.lvl` de campaña.
+
+| Recurso | Qué es | Evidencia |
+|---|---|---|
+| `location_01_ship/ship_mp1.lvl` | Mapa MP completo del barco: 13 sectores, 16 puertas, 7 apariciones, 13 recogibles | No aparece en el ejecutable ni en XML/CFF; colisión = sus `_col` al 100 % |
+| `location_01_ship/level_mp.lvl` | Prototipo de arena en `l1_room03_sg_`: 4 apariciones, 4 contenedores, 6 cajas, 6 recogibles | Formato LVL antiguo (subcabecera 24 B); no referenciado |
+| `location_01_ship/untitled.lvl` | Escena de prueba: solo `ship_crashed.bdae` | 1 registro; no referenciado |
+| `l1_*_sg_` (25 BDAE) + `r13`–`r16` | Versión previa del nivel 1 modelada en coordenadas de mundo | Sin colocar en ningún LVL; cajas envolventes encadenadas (24 contactos entre 25 piezas) |
+| `l2_*` (59 BDAE, con `_ai`/`_col`) | Versión previa del nivel 2 | Igual; 144 contactos |
+| `room_command`, `room_control`, `room_nograv*`, `room_toxic_waste*`, `_remake_*` | Salas prototipo con colisión y navegación propias | Sin referencias |
+| `jr_test.bdae`, `jr_room_26.bdae` | Escena de prueba y sala sin usar de la jungla | Sin referencias |

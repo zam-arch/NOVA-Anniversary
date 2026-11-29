@@ -1,7 +1,7 @@
 // LVL (level entity file) decoder. Pure JS, no game data.
 //
 // Layout (verified on all 19 campaign/MP levels of the local 1.0.6 data):
-//   0x00  u32 x8 : [magic?, type1Count, type7Count, type67Count, 0, 0, 0, stringTableSize]
+//   0x00  u16 version (90), u16 recordCount, u32 x7 : [type1Count, type7Count, type67Count, 0, 0, 0, stringTableSize]
 //   0x20  string table (NUL separated, references are byte offsets into it)
 //   +28   u32 x7 : [0, ?, ?, 1, ?, ?, bodySize]   bodySize = bytes from here to EOF minus the 2-byte terminator
 //   body  : records { u16 type, u16 length, u32 id, length-4 bytes }  (length counts from the id)
@@ -60,9 +60,13 @@ export function parseLvl(bytes) {
   r.check(32, stringSize);
   const strings = r.bytes.subarray(32, 32 + stringSize);
   const sub = 32 + stringSize;
-  const subHeader = r.u32s(sub, 7);
-  const bodyStart = sub + 28;
-  if (subHeader[6] !== r.length - bodyStart) throw new FormatError(`LVL body size ${subHeader[6]} != ${r.length - bodyStart}`, sub + 24);
+  // Release levels use a 28-byte sub-header; the two prototype files (level_mp, untitled) a
+  // 24-byte one. In both, the last u32 is the byte size of the record body.
+  let subLength = 0;
+  for (const n of [28, 24]) if (sub + n <= r.length && r.u32(sub + n - 4) === r.length - (sub + n)) { subLength = n; break; }
+  if (!subLength) throw new FormatError('LVL body size not found after string table', sub);
+  const subHeader = r.u32s(sub, subLength / 4);
+  const bodyStart = sub + subLength;
 
   const string = (k) => {
     if (!Number.isInteger(k) || k <= 0 || k >= strings.length || strings[k - 1] !== 0 || strings[k] === 0) return null;
@@ -90,7 +94,9 @@ export function parseLvl(bytes) {
   }
   const trailing = r.length - i;
   if (trailing !== 2) throw new FormatError(`LVL trailing ${trailing} bytes`, i);
-  return { header, subHeader, stringTableSize: stringSize, records, string };
+  const version = header[0] & 0xffff, recordCount = header[0] >>> 16;
+  if (recordCount !== records.length) throw new FormatError(`LVL declares ${recordCount} records, found ${records.length}`, 0);
+  return { header, version, recordCount, subHeader, stringTableSize: stringSize, records, string };
 }
 
 // Normalises a reference such as ".\\meshes_bin\\x.bdae" or "../location_x/meshes_bin/y.bdae"
