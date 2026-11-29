@@ -89,6 +89,14 @@ Cada hecho tiene dirección y prueba. "Comprobado en datos" significa que se val
 - Cola de 1–3 bytes: giro dentro de `8n` bits (`(s>>16)%24`, `&15`, `&7`) y clave con los `n` estados siguientes, el primero como byte más significativo.
 - `consts.bin`, `effects.bin`, minijuegos, `location_*.bin`, `weapon_*_config.bin` → XML (UTF-8 o UTF-16). `strings/*.bin` y `MAIN_*.bin` no están cifrados.
 
+## Contraste de las pistas de un componente (2026-11-29)
+
+- El IPA contiene 797 pistas de un componente en 2.582 pistas totales (recuento sobre los 1.271 `.bdae`): 353 translation por eje (2/3/4), 22 scale por eje (11/12/13), 88 ángulo (9), 4 código 8, 30 morph (14) y 300 UV (257/258/261). Si otra herramienta cuenta 820, la diferencia debe venir de duplicados o de otro criterio; este recuento usa el código de tipo del binario.
+- Todas tienen clase en el `switch` de 0x292ae4 salvo las 4 de código 8. Las de un eje (2/3/4, 11/12/13) sustituyen solo esa componente de la posición o escala del nodo; el resto conserva el valor de reposo.
+- Ángulo (9): los valores van de 0 a 3,24 rad, así que `sin(a/2) ≥ 0` y el eje derivado del cuaternión actual no cambia de signo entre fotogramas. En los datos el eje de reposo es −Z (48), +Z (19), identidad → +Y (11), −Y (1), −X (1); 8 pistas apuntan a nodos de otro archivo. El ángulo es absoluto (sustituye la rotación), no se suma al de reposo. Tras el ángulo se aplica la convención del conjugado, como en cualquier rotación.
+- Las tres palabras del descriptor de muestreo (`d+0 = 4`, `d+12 = 6`, `d+24 = 15`) son idénticas en las 2.582 pistas: no hay pistas en modo paso diferenciadas por archivo.
+- Slerp del binario niega `q1` cuando `dot < 0`; negar `q2` (PR 2) da la misma rotación (q y −q son equivalentes).
+
 ## Parcial / hipótesis
 
 - `Level_LOAD.cpp` 0x7b5bc: `switch` de 136 tipos de entidad. Identificados por contigüidad, sin confirmar en datos: 26 RedDaemon, 27 Imp, 29 Grunt, 37 MachineGunStatic, 56 ActionWayPoint, 65 Cinematic, 79 Car, 127/130 WaveManager, 128 EnemySpawn. El resto requiere seguir los constructores.
