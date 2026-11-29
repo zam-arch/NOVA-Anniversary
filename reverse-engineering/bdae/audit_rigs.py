@@ -172,6 +172,23 @@ def audit_character(src, label, model, banks, step_ms=50):
                     d = max(d, float(np.linalg.norm(ya - yb, axis=1).max()))
                 stats["max_vertex_delta_vs_v0112"] = d
                 row["clips"][c.name] = {"start": c.start, "end": c.end, **stats}
+        else:
+            # Modelo solo rígido (jefe final): los clips existen igualmente; se mide la
+            # extensión de la caja envolvente de todas las piezas para detectar piezas
+            # que salgan disparadas (valores no finitos o desplazamientos absurdos).
+            def extent(local):
+                pts = np.concatenate(list(rig.rigid_instances(rig.globals(local)).values()))
+                return pts, float(np.linalg.norm(pts.max(0) - pts.min(0)))
+            _, rest_ext = extent(rig.rest_pose())
+            for c in clips:
+                times = np.arange(c.start, c.end + 1, step_ms) if c.end > c.start else [c.start]
+                worst, finite = 0.0, True
+                for t in times:
+                    pts, e = extent(rig.pose_at(bound, t))
+                    finite &= bool(np.isfinite(pts).all())
+                    worst = max(worst, e / rest_ext)
+                row["clips"][c.name] = {"start": c.start, "end": c.end, "rigid_parts": len(out["rigid_instances"]),
+                                        "max_extent_ratio_vs_rest": worst, "finite": finite}
         out["banks"][bank] = row
     return out
 

@@ -79,11 +79,11 @@ Total: 2.582 pistas en 282 archivos; todos los códigos son conocidos. Las pista
 | Heavy Daemon | heavy_daemon_anims | 45 | 45 | 40 | 11/11 | 183 |
 | Red Daemon | red_daemon_anim | 36 | 36 | 32 | 31/31 | 167 |
 | Spider Boss | spider_boss_anims | 142 | 142 | 116 | 30/30 | 584 |
-| Final Boss | final_boss_anims | 64 | 60 | 33 | sin clips en el banco | — |
+| Final Boss | final_boss_anims | 64 | 60 | 33 | 6 clips: idle, idle_to_recharge, recharge_idle, recharge_to_idle, idle_to_dead, dead; 34 piezas rígidas finitas, extensión ≤ 1,04× reposo | — |
 
 - **Causa principal**: las pantorrillas (`Bip01_*_Calf`) del IMP, Heavy Daemon y Red Daemon y seis huesos de pata del Spider Boss se animan con canal 9 (ángulo escalar); v0.112 los dejaba en reposo, de ahí piernas rígidas o dobladas al revés. Verificado en el IMP: el banco `_25` codifica la misma pantorrilla como cuaternión y ambos bancos coinciden a 0,0 u con el decodificador corregido, frente a 137 u con el modo v0.112.
 - En Marine, Grunt y Fiend las pistas escalares sólo afectan a dummies: la deformación visible en v0.112 era la métrica de aristas, no la pose.
-- **Jefe final**: no es una piel. Son 34 mallas rígidas instanciadas en nodos (registro de instancia tipo 3); `Rig.rigid_instances()` las coloca. `final_boss_anims` no declara clips: los intervalos deben venir del código o los datos del juego (hilos 3/4).
+- **Jefe final**: no es una piel. Son 34 mallas rígidas instanciadas en nodos (registro de instancia tipo 3); `Rig.rigid_instances()` las coloca. `final_boss_anims` declara 6 clips (idle 0–4000 ms, idle_to_recharge 10000–10666, recharge_idle 13333–16000, recharge_to_idle 18333–19000, idle_to_dead 21666–22466, dead 26666–33333). Una versión anterior de este documento decía que no tenía clips: era un fallo de la auditoría, que solo recorría clips en modelos con piel.
 - **Grunt**: su bind shape tiene determinante −0,53 (espejo en X, escala 0,812). Está en los datos y encaja mejor con el esqueleto que sin aplicarlo (distancia máx. vértice–articulación 38 u frente a 105 u). El render debe invertir el sentido de cara cuando `det(BSM·G·IB) < 0`.
 - Los bancos `_25` y los normales no son idénticos fuera de las claves comunes: el banco normal está reducido (claves cada 16–84 ms frente a 6–33 ms). Diferencias entre ellos durante movimientos rápidos son del original.
 
@@ -107,5 +107,5 @@ const tracks = rig.toFullWidthTracks(bound).map(toFiend82Base64); // formato fie
 ## Pendiente
 
 - Reproducción del juego en el tiempo: truncado a ms enteros y paso exacto cuando `t` coincide con una clave.
-- Clips del jefe final y uso de pistas de morph (14) y UV (257/258/261).
+- Uso de pistas de morph (14) y UV (257/258/261).
 - Integrar `engine/bdae/` en el visor del HTML v0.112 y validar en WebGL 2 / Android.
