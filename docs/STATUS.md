@@ -18,6 +18,11 @@ Reconstrucción educativa e independiente de Anniversary. Primero N.O.V.A. 1; co
 - v0.112: cinco enemigos/jefes, siete bancos, 155 clips contando variantes, 271 nodos, 54 piezas, 7696 vértices, 8738 triángulos. 320 pistas vinculadas por hipótesis; 70 no interpretadas. Las 149 animaciones con skinning tienen alertas en al menos una muestra; jefe final requiere unión de piezas rígidas. No integrados en combate.
 - QA histórico local v0.112: 4380 comprobaciones reportadas. No equivale a una prueba del juego completo; Chromium usó interfaz aislada y Canvas 2D. Android y P2P físico pendientes.
 
+## Integración y auditoría (2026-11-29, rama feature/integration-harness)
+- Inventario: GitHub contiene 6 de los 662 archivos del paquete de transferencia. El núcleo WebGL 2 (`viewer.template.html`/`index.html`) solo existe dentro del HTML monolítico local. Ver `docs/MIGRATION-INVENTORY.md`.
+- Nuevo contrato de assets NAP v1, `AssetStore` con adaptadores al runtime, pipeline local con procedencia, separador sin pérdidas del HTML, guardia de publicación y sonda de convención de bind. Ver `docs/INTEGRATION.md` y `docs/AUDIT-v0.112.md`.
+- Pipeline sobre el IPA autorizado: 3.540 archivos; 283 de 283 animaciones; 57.246 muestras de `fiend82Key` sin valores no finitos ni cuaterniones no unitarios. 820 pistas escalares siguen sin aplicarse.
+
 ## Prioridades
 1. Resolver convención TRS, matrices de bind, orden de huesos, pistas escalares y deformaciones en BDAE mediante fixtures independientes.
 2. Ampliar materiales y mecanismos a las 13 misiones; integrar eventos, IA, combate y audio.
