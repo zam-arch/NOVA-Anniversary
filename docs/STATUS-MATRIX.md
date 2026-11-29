@@ -7,7 +7,7 @@ Niveles: **extraído** (bytes fuera del IPA) · **decodificado** (estructura le�
 | Sistema | Recurso | Extr. | Decod. | Interp. | Integr. | Verif. | Responsable | Evidencia |
 |---|---|:-:|:-:|:-:|:-:|:-:|---|---|
 | Animación | convención cuaternión/matrices | — | — | ✅ | ✅ | ✅ | hilo 1 / hilo 4 | skin56TRS (conjugado) = getRelativeTransformation 0x28b750; M = T·R·S |
-| Animación | pistas canales 1-5, 9-13 (2.582 pistas, 975 clips) | ✅ | ✅ | ✅ | 🟡 | ✅ | hilo 1 | 57.246 muestras fiend82Key sanas (hilo 5); escalares por eje: adaptador toFullWidthTracks (PR #2), no integrado en el motor |
+| Animación | pistas canales 1-5, 9-13 (2.582 pistas, 975 clips) | ✅ | ✅ | ✅ | ✅ | ✅ | hilo 1 | v0.113-dev: los 7 bancos de characterData112 se reconstruyen desde los .bdae con todos los canales aplicables (tools/integration/characters-fullwidth.mjs); runtime = decodificador en fotogramas clave (< 3e-5 u) |
 | Animación | canales 6/7/8 (4 pistas) | ✅ | ✅ | ✅ | — | ✅ | hilo 4 | la factoría devuelve NULL (switch 0x292ae4): el juego no los reproduce |
 | Animación | canal 14 morph (30) y 257/258/261 UV (300) | ✅ | ✅ | 🟡 | ❌ | ❌ | hilo 1 / hilo 2 | semántica por clase del ejecutable (CWeight, CTextureTransform); sin aplicar |
 | Animación | interpolación y muestreo | — | — | ✅ | 🟡 | 🟡 | hilo 4 / hilo 1 | juego: SLERP Irrlicht, ms enteros truncados; motor v0.112: nlerp (pendiente PR aparte) |
@@ -23,7 +23,7 @@ Niveles: **extraído** (bytes fuera del IPA) · **decodificado** (estructura le�
 | Campaña | dependencias de recursos por nivel | ✅ | ✅ | ✅ | 🟡 | 🟡 | hilo 3 | levels.json; solo faltan 4 recursos en el IPA (PR #4) |
 | Contenedores | 19 .pack, 3.540 archivos | ✅ | ✅ | 🟡 | — | ✅ | hilo 5 | tools/pipeline/stages/ipa-inventory.mjs; npm run test:local (recuentos = STATUS.md) |
 | Contenedores | cifrado de .bin (consts.bin, etc.) | ✅ | ✅ | ✅ | 🟡 | ✅ | hilo 4 / hilo 3 | LCG del ejecutable (0x1c884c); 50/50 pares con colas; tabla empírica = LCG; herramienta en PR #4 |
-| Enemigos | IMP, Heavy Daemon, Red Daemon, Spider Boss | ✅ | ✅ | ✅ | ❌ | 🟡 | hilo 1 | causa: pistas escalares no aplicadas; corregido en decodificador; IMP verificado (0,0 u) |
+| Enemigos | IMP, Heavy Daemon, Red Daemon, Spider Boss | ✅ | ✅ | ✅ | ✅ | ✅ | hilo 1 | v0.113-dev: error en fotogramas clave frente a Rig.poseAt de hasta 547 u (40 % del tamaño) en v0.112 → < 3e-5 u; residual entre claves 0,03–0,29 % por nlerp frente a SLERP |
 | Enemigos | jefe final (34 piezas rígidas) | ✅ | ✅ | ✅ | ❌ | 🟡 | hilo 1 | colocación en reposo verificada; animación sin clips |
 | Eventos | 967 .cff | ✅ | ✅ | 🟡 | 🟡 | 🟡 | hilo 3 | 967/967; reloj y condiciones = hipótesis; runtime JS + NAP; recuentos = v0.105 |
 | Horda/Oleadas | oleadas (gestor → entrada → portal → enemigos) | ✅ | ✅ | ✅ | 🟡 | ✅ | hilo 3 | grafo; 364/365 entradas resueltas (PR #4) |
@@ -37,7 +37,8 @@ Niveles: **extraído** (bytes fuera del IPA) · **decodificado** (estructura le�
 | Materiales | lightmaps (ranura ambient, CHANNEL2→uv1, 396 efectos) | ✅ | ✅ | 🟡 | 🟡 | ❌ | hilo 2 / hilo 4 | integrados solo como clasificación; escala ×1/×2 y combinadores pendientes del ejecutable |
 | Motor | HTML v0.112 → 123 módulos (engine/legacy) | ✅ | — | ✅ | ✅ | ✅ | hilo 5 | reconstrucción idéntica byte a byte (SHA eb357459…) + regresión Chromium igual a la referencia |
 | Motor | menú Anniversary, wallpaper, HUD, zoom 8–16×, práctica, Horda, P2P, campañas | — | — | — | ✅ | 🟡 | hilo 5 | tools/qa/browser-regression.mjs (sin errores, igual a la referencia); Android y P2P físico pendientes |
+| Motor | visor PERSONAJES Y JEFES EXP (v0.112) | — | — | ✅ | ✅ | ✅ | hilo 5 | v0.112 lanzaba ReferenceError (fiend82Prepare/skin56* declaradas dentro de setupUI38); v0.113-dev las declara globalmente (copias idénticas verificadas por SHA); regresión en navegador |
 
-**Resumen (completo/aplicable):** extracted 27/27 · decoded 23/26 · interpreted 18/30 · integrated 3/29 · verified 12/31
+**Resumen (completo/aplicable):** extracted 27/27 · decoded 23/26 · interpreted 19/31 · integrated 6/30 · verified 14/32
 
 Leyenda: ✅ completo · 🟡 parcial · ❌ no · — no aplica

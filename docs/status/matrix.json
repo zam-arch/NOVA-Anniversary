@@ -125,9 +125,9 @@
    "extracted": "yes",
    "decoded": "yes",
    "interpreted": "yes",
-   "integrated": "partial",
+   "integrated": "yes",
    "verified": "yes",
-   "evidence": "57.246 muestras fiend82Key sanas (hilo 5); escalares por eje: adaptador toFullWidthTracks (PR #2), no integrado en el motor",
+   "evidence": "v0.113-dev: los 7 bancos de characterData112 se reconstruyen desde los .bdae con todos los canales aplicables (tools/integration/characters-fullwidth.mjs); runtime = decodificador en fotogramas clave (< 3e-5 u)",
    "refs": [
     "docs/AUDIT-v0.112.md §2"
    ]
@@ -192,9 +192,9 @@
    "extracted": "yes",
    "decoded": "yes",
    "interpreted": "yes",
-   "integrated": "no",
-   "verified": "partial",
-   "evidence": "causa: pistas escalares no aplicadas; corregido en decodificador; IMP verificado (0,0 u)",
+   "integrated": "yes",
+   "verified": "yes",
+   "evidence": "v0.113-dev: error en fotogramas clave frente a Rig.poseAt de hasta 547 u (40 % del tamaño) en v0.112 → < 3e-5 u; residual entre claves 0,03–0,29 % por nlerp frente a SLERP",
    "refs": []
   },
   {
@@ -452,6 +452,21 @@
    "evidence": "nombres de parámetros; weapons.json (PR #4); sin verificar contra el juego",
    "refs": [
     "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "bug.character-viewer",
+   "system": "Motor",
+   "resource": "visor PERSONAJES Y JEFES EXP (v0.112)",
+   "owner": "hilo 5",
+   "extracted": "n/a",
+   "decoded": "n/a",
+   "interpreted": "yes",
+   "integrated": "yes",
+   "verified": "yes",
+   "evidence": "v0.112 lanzaba ReferenceError (fiend82Prepare/skin56* declaradas dentro de setupUI38); v0.113-dev las declara globalmente (copias idénticas verificadas por SHA); regresión en navegador",
+   "refs": [
+    "engine/patches/v0.113/manifest.json"
    ]
   }
  ]

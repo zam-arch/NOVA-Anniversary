@@ -18,7 +18,10 @@
     "modularize": "node tools/migration/modularize.mjs local/monolith/v0.112 engine/legacy --data-threshold 1024",
     "build": "node tools/build/assemble.mjs",
     "qa:browser": "node tools/qa/browser-regression.mjs local/build/Nova-Arena-v0.112.html --compare local/Nova-Arena-v0.112.html --out local/qa/latest",
-    "status": "node tools/status/matrix.mjs"
+    "status": "node tools/status/matrix.mjs",
+    "integrate:characters": "node tools/integration/characters-fullwidth.mjs",
+    "build:dev": "node tools/build/assemble.mjs --patches engine/patches/v0.113/manifest.json --out local/build/Nova-Anniversary-v0.113-dev.html",
+    "qa:dev": "node tools/qa/browser-regression.mjs local/build/Nova-Anniversary-v0.113-dev.html --compare local/Nova-Arena-v0.112.html --expect-diff characters,errors --out local/qa/v0.113-dev"
   },
   "devDependencies": {
     "acorn": "8.14.0"

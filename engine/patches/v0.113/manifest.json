@@ -1,0 +1,25 @@
+{
+ "schema": "nova-patch-layer/1",
+ "version": "0.113-dev",
+ "base": "engine/legacy",
+ "baseReference": "eb357459ac8a1b8bc91eaddd6eb556fa5c3d5137f550199dd01abbe8d5981f4e",
+ "patches": [
+  {
+   "id": "runtime-globals",
+   "kind": "insert-modules",
+   "after": "117-v112-characters.js",
+   "files": ["engine/skin56-runtime.js", "engine/fiend82.js"],
+   "reason": "Bug en v0.112: skin56*/fiend82* están declaradas dentro de setupUI38 (090-v038-ui.js), así que characterOpen112 lanza ReferenceError: fiend82Prepare is not defined al abrir PERSONAJES Y JEFES EXP. Se declaran a nivel global las mismas funciones (copias idénticas, verificadas por SHA en tests).",
+   "evidence": "tools/qa/browser-regression.mjs sobre la referencia: pageerror ReferenceError"
+  },
+  {
+   "id": "characters-fullwidth",
+   "kind": "data-override",
+   "splitData": "characterData112",
+   "generator": "node tools/integration/characters-fullwidth.mjs",
+   "output": "local/integration/characters-fullwidth/data-{id}.json",
+   "reason": "Las pistas de un componente (canales 2-4, 9, 11-13) no se aplicaban: causa de las deformaciones. Se reconstruyen los 7 bancos desde los .bdae originales con el adaptador del hilo BDAE (PR #2). Canales 6/7/8 omitidos igual que el juego.",
+   "evidence": "local/integration/characters-fullwidth/report.json: error en fotogramas clave de hasta 547 u antes, menor que 3e-5 u después"
+  }
+ ]
+}
