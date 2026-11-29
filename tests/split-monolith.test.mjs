@@ -35,3 +35,10 @@ test('coverage reports functions already migrated byte-identically', () => {
   for (const n of ['skin56Mul', 'skin56TRS', 'skin56Globals', 'skin56Pose']) assert.ok(c.rows.find(r => r.name === n).identical, n);
   assert.equal(c.rows.find(r => r.name === 'loop').repo, null);
 });
+test('data URIs in the HTML body are extracted from the skeleton', () => {
+  const page = `<html><body><img src="${uri}"><div style='background:url(${uri})'></div><script>let a=1</script></body></html>`;
+  const res = splitHtml(page);
+  assert.equal(rebuildHtml(res), page);
+  assert.ok(!res.skeleton.includes('base64,'), 'skeleton keeps no embedded data');
+  assert.equal(res.data.filter(d => d.block === -1).length, 2);
+});

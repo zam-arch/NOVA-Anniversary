@@ -80,18 +80,27 @@ export function listFunctions(code) {
 
 export function splitHtml(html, opts = {}) {
   for (const k of ['script', 'style', 'literal', 'data-uri']) if (html.includes(`@nap:${k}-`)) throw new Error('input already contains split markers');
-  const blocks = [], skeleton = [];
+  const blocks = [], skeleton = [], data = [], scripts = [];
+  // data: URIs in the HTML body/attributes (outside <script>/<style>) are extracted too
+  const outside = text => {
+    let out = '', p = 0;
+    for (const r of findDataRanges(text, {...opts, threshold: 64}).filter(r => r.kind === 'data-uri')) {
+      const id = data.length, val = text.slice(r.start, r.end);
+      data.push({id, block: -1, kind: 'data-uri', name: r.name, bytes: Buffer.byteLength(val), sha256: sha(val), value: val});
+      out += text.slice(p, r.start) + MARK('data-uri', id); p = r.end;
+    }
+    return out + text.slice(p);
+  };
   const re = /(<script\b[^>]*>)([\s\S]*?)(<\/script>)|(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi;
   let last = 0, m;
   while ((m = re.exec(html))) {
     const isScript = !!m[1], open = m[1] ?? m[4], body = m[2] ?? m[5], close = m[3] ?? m[6];
     if (isScript && /\bsrc\s*=/.test(open)) continue;
-    skeleton.push(html.slice(last, m.index), open, MARK(isScript ? 'script' : 'style', blocks.length), close);
+    skeleton.push(outside(html.slice(last, m.index)), open, MARK(isScript ? 'script' : 'style', blocks.length), close);
     blocks.push({type: isScript ? 'script' : 'style', open, body});
     last = m.index + m[0].length;
   }
-  skeleton.push(html.slice(last));
-  const data = [], scripts = [];
+  skeleton.push(outside(html.slice(last)));
   for (const [bi, b] of blocks.entries()) {
     let code = b.body, ranges = b.type === 'script' ? findDataRanges(code, opts) : findDataRanges(code, {...opts, threshold: 4096}).filter(r => r.kind === 'data-uri');
     let outCode = '', p = 0;
@@ -114,7 +123,7 @@ export function splitHtml(html, opts = {}) {
 export function rebuildHtml({skeleton, scripts, data}) {
   const byId = new Map(data.map(d => [d.id, d.value]));
   const fill = code => code.replace(/\/\*@nap:literal-(\d+)@\*\/0|@nap:data-uri-(\d+)@/g, (_, a, b) => byId.get(+(a ?? b)));
-  return skeleton.replace(/@nap:(script|style)-(\d+)@/g, (_, t, i) => fill(scripts[+i].code));
+  return fill(skeleton.replace(/@nap:(script|style)-(\d+)@/g, (_, t, i) => scripts[+i].code));
 }
 
 function writeSplit(res, dir, srcSha) {

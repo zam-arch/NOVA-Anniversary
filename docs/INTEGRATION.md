@@ -35,7 +35,7 @@ Un manifiesto JSON acompañado de buffers binarios externos. Los buffers viven s
 | `event` | `trigger{type,…}`, `actions[{op,…}]` | campaña (hilo IA/eventos) |
 | `ai` | `archetype`, `states[{name}]` | enemigos (hilo IA/eventos) |
 
-Las matrices son row-major con vector columna, igual que `skin56Mul`. Las pistas sin vincular usan `node:null` y `target:"Bip01_Head"` hasta que el decodificador de esqueletos aporte los índices.
+Las matrices son row-major con vector columna, igual que `skin56Mul`. `skeleton.convention.quaternion` admite `bdae-conjugate` (nativa, por defecto) o `standard`. `AssetStore` convierte `standard` a la convención nativa, tanto en el reposo como en las pistas de rotación, y rechaza cualquier otra. `AssetStore.open` valida además los valores: índices de joints, sumas de influencias, pesos en [0,1], finitud, índices de malla y nodos no negativos. Las pistas sin vincular usan `node:null` y `target:"Bip01_Head"` hasta que el decodificador de esqueletos aporte los índices.
 
 ## Añadir una etapa (otros hilos)
 
@@ -47,7 +47,7 @@ Las matrices son row-major con vector columna, igual que `skin56Mul`. Las pistas
 ## Comandos
 
 ```
-npm test                 # 37 pruebas JS + 6 Python (sintéticas) + guardia de publicación
+npm test                 # 50 pruebas JS + 6 Python (sintéticas) + guardia de publicación (índice + copia de trabajo)
 npm run test:local       # pipeline completo contra local/originals/nova-ipad-1.0.6.ipa (se omite si no está)
 npm run pipeline         # genera local/converted/{ipa-inventory,recover50,animations-nap,runtime-smoke}
 npm run guard            # bloquea IPA, binarios, base64 incrustado, rutas privadas, secretos

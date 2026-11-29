@@ -10,6 +10,9 @@ export const COMPONENT_TYPES = {f32: 4, i32: 4, u32: 4, u16: 2, i16: 2, u8: 1, i
 export const TRACK_KINDS = ['translation', 'rotation', 'scale', 'scalar'];
 export const TRACK_WIDTH = {translation: 3, rotation: 4, scale: 3};
 export const BLEND_MODES = ['opaque', 'cutout', 'alpha', 'additive'];
+// 'bdae-conjugate' = native runtime convention (skin56TRS conjugates); certified against baked poses
+// (BDAE thread) and the executable (getRelativeTransformation). 'standard' packs are converted by AssetStore.
+export const QUATERNION_CONVENTIONS = ['bdae-conjugate', 'standard'];
 export const KINDS = ['skeleton', 'skin', 'animation', 'mesh', 'material', 'texture', 'map', 'audio', 'event', 'ai'];
 
 const isInt = Number.isInteger;
@@ -28,12 +31,18 @@ class Report {
 /** Accessor: either an inline array {"inline":[...]} or a buffer view. */
 function checkAccessor(r, path, a, ctx, {type, components} = {}) {
   if (!a || typeof a !== 'object') return r.err(path, 'accessor required'), 0;
+  const c = a.components ?? 1;
+  if (!r.need(isInt(c) && c >= 1 && c <= 16, path, 'components must be an integer 1..16')) return 0;
+  if (components && c !== components) r.err(path, `components ${c} != ${components}`);
   if (Array.isArray(a.inline)) {
     if (!a.inline.every(isFin)) r.err(path, 'inline values must be finite numbers');
-    const c = a.components ?? 1;
+    if (a.type !== undefined) {
+      if (!COMPONENT_TYPES[a.type]) r.err(path, `bad component type ${a.type}`);
+      else if (type && a.type !== type && !(Array.isArray(type) && type.includes(a.type))) r.err(path, `type ${a.type} not allowed`);
+      if (/^[ui]/.test(a.type ?? '') && !a.inline.every(isInt)) r.err(path, `inline ${a.type} values must be integers`);
+    } else if (Array.isArray(type) ? !type.includes('f32') : type && type !== 'f32') r.err(path, 'inline integer data must declare type');
     if (a.inline.length % c) r.err(path, 'inline length not multiple of components');
-    if (components && c !== components) r.err(path, `components ${c} != ${components}`);
-    return a.inline.length / c;
+    return Math.floor(a.inline.length / c);
   }
   if (!r.need(typeof a.buffer === 'string', path, 'buffer id or inline array required')) return 0;
   const buf = ctx.buffers.get(a.buffer);
@@ -41,8 +50,7 @@ function checkAccessor(r, path, a, ctx, {type, components} = {}) {
   const w = COMPONENT_TYPES[a.type];
   if (!r.need(w, path, `bad component type ${a.type}`)) return 0;
   if (type && a.type !== type && !(Array.isArray(type) && type.includes(a.type))) r.err(path, `type ${a.type} not allowed`);
-  const c = a.components ?? 1, n = a.count, off = a.byteOffset ?? 0, stride = a.byteStride ?? c * w;
-  if (components && c !== components) r.err(path, `components ${c} != ${components}`);
+  const n = a.count, off = a.byteOffset ?? 0, stride = a.byteStride ?? c * w;
   if (!r.need(isInt(n) && n >= 0, path, 'count must be integer >= 0')) return 0;
   r.need(isInt(off) && off >= 0 && off % w === 0, path, 'byteOffset must be aligned');
   r.need(isInt(stride) && stride >= c * w && stride % w === 0, path, 'byteStride invalid');
@@ -72,7 +80,7 @@ const checkers = {
         else if (Math.abs(q - 1) > 1e-3) r.warn(`${p}.nodes[${i}]`, `quaternion norm ${q.toFixed(5)}`);
       }
     });
-    if (a.convention) r.need(['bdae-conjugate', 'standard'].includes(a.convention.quaternion), p, 'convention.quaternion bdae-conjugate|standard');
+    if (a.convention !== undefined) r.need(QUATERNION_CONVENTIONS.includes(a.convention?.quaternion), p, `convention.quaternion ${QUATERNION_CONVENTIONS.join('|')}`);
   },
   skin(r, p, a, ctx) {
     const nv = checkAccessor(r, p + '.positions', a.positions, ctx, {type: 'f32', components: 3});
@@ -81,7 +89,8 @@ const checkers = {
     const nw = checkAccessor(r, p + '.weights', a.weights, ctx, {type: ['f32', 'u8', 'u16']});
     r.need(nv === nc, p, `counts (${nc}) must match vertices (${nv})`);
     r.need(nj === nw, p, `joints (${nj}) must match weights (${nw})`);
-    r.need(Array.isArray(a.boneNodes) && a.boneNodes.every(i => isInt(i) && i >= 0), p, 'boneNodes = skeleton node indices');
+    r.need(Array.isArray(a.boneNodes) && a.boneNodes.length > 0 && a.boneNodes.every(i => isInt(i) && i >= 0), p, 'boneNodes = non-empty skeleton node indices');
+    r.need(nv > 0, p, 'skin needs vertices');
     r.need(Array.isArray(a.inverseBind) && a.inverseBind.length === a.boneNodes?.length && a.inverseBind.every(isMat), p, 'inverseBind: one row-major 4x4 per bone');
     r.need(isMat(a.bindShape), p, 'bindShape row-major 4x4');
     r.need(typeof a.skeleton === 'string', p, 'skeleton asset id required');
@@ -93,7 +102,7 @@ const checkers = {
     (a.tracks ?? []).forEach((t, i) => {
       const tp = `${p}.tracks[${i}]`;
       r.need(TRACK_KINDS.includes(t.kind), tp, `kind ${TRACK_KINDS.join('|')}`);
-      r.need(t.node === null || isInt(t.node), tp, 'node index or null');
+      r.need(t.node === null || (isInt(t.node) && t.node >= 0), tp, 'node must be a non-negative index or null');
       if (t.node === null) r.need(typeof t.target === 'string', tp, 'unbound track needs target name for later binding');
       const w = TRACK_WIDTH[t.kind];
       if (w) r.need(t.components === w, tp, `${t.kind} needs ${w} components`);
