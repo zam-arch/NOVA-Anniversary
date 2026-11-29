@@ -268,6 +268,22 @@ todas las cadenas de recurso de los registros LVL, los CFF y sus sonidos/voces
 no está cifrado. Las 7 configuraciones de arma se leen con `parseAttributeBlocks`
 (modo tolerante: tres archivos originales tienen etiquetas sin cerrar).
 
+### Progresión, objetivos y guardado (`missions.mjs`, `mission-flow.json` local)
+
+Solo con los CFF enlazados desde el LVL de cada nivel:
+- **Transiciones**: en 10 de los 12 pasos la orden `EndLevel` apunta al nivel siguiente
+  de la tabla del ejecutable (contraste independiente de esa tabla; `jr_Level_01`
+  nombra el par part1/part2). En `jr_Level_01_part1`, `mc_level_03` y `mc_level_boss`
+  solo hay `EndLevel` con lista vacía. Hipótesis: lista vacía = siguiente de la tabla
+  (o fin de campaña). `bk_level_01` tiene además un `EndLevel → mc_level_01`, cuyo
+  uso está por confirmar.
+- **Objetivos**: 80 `$MAIN_STRINGID_OBJECTIVE` en `ShowMessage*`, todos resueltos en
+  las tablas de cadenas (MAIN + LOCATION_*); 241 mensajes en total.
+- **Guardado**: 18 órdenes `Save` (puntos de control) en la campaña; 3 misiones
+  secundarias marcadas (`MarkSideQuest`) y una comprobación (`TestSideQuest`).
+- Por nivel también se listan la música (`StartMusic`), las activaciones de oleada y
+  los enemigos por tipo (el jefe final solo aparece en `mc_level_boss`).
+
 ## 7. Estado por sistema
 
 | Sistema | Extraído | Decodificado | Interpretado | Integrado | Verificado |
@@ -277,7 +293,8 @@ no está cifrado. Las 7 configuraciones de arma se leen con `parseAttributeBlock
 | CFF eventos | sí | sí (967/967) | parcial: reloj/condiciones hipótesis | runtime JS + NAP | recuentos = v0.105; 967 terminan |
 | LVL entidades | sí | 19/21 | enlaces medidos; 9 campos de enemigo sin semántica | grafo + NAP | resolución por campo |
 | Oleadas | sí | sí | gestor→entrada→portal→enemigos | grafo | 364/365 entradas |
-| Orden de misiones | sí | sí | sí | campaign.json | tabla del ejecutable + nombres |
+| Orden de misiones | sí | sí | sí | campaign.json | tabla del ejecutable + nombres + 10/12 EndLevel |
+| Objetivos y guardado | sí | sí | objetivos 80/80; Save = punto de control (hipótesis) | mission-flow.json | cadenas resueltas |
 | Dependencias | sí | sí | sí | levels.json | 4 ausentes en el IPA |
 | Sonido/voces | sí | (hilo previo) | por nombre | perfiles | existencia de archivos |
 | Armas (config) | sí | sí | nombres de parámetros | weapons.json | — |

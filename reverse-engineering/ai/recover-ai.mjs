@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
 import { Zip } from './zip.mjs';
 import { missionTable } from './exe-tables.mjs';
+import { missionFlow } from './missions.mjs';
 import { F, R } from './load-engine.mjs';
 
 export const EXPECTED_IPA_SHA256 = '8fa64d2169ba9e4f264c708872ddf30151ed14455be48f7937907a582a956772';
@@ -248,6 +249,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(join(out, 'consts.json'), JSON.stringify(r.consts, null, 1));
   writeFileSync(join(out, 'cff-vocabulary.json'), JSON.stringify(r.vocab, null, 1));
   writeFileSync(join(out, 'ai-profiles.json'), JSON.stringify({ profiles: r.profiles, constsByList: r.consts.lists }, null, 1));
+  const flow = missionFlow(r);
+  summary.missionFlow = flow.map(f => ({ index: f.index, level: f.level, next: f.next, endLevelMatchesNext: f.endLevelMatchesNext, endLevelEmptyOnly: f.endLevelEmptyOnly, saves: f.saves.length, objectives: f.objectives.length, objectivesResolved: f.objectives.filter(o => o.resolved).length, messages: f.messages, sideQuests: f.sideQuests.length, music: f.music.length, waveActivations: f.waveActivations, enemies: f.enemies }));
+  writeFileSync(join(out, 'summary.json'), JSON.stringify(summary, null, 1));
+  writeFileSync(join(out, 'mission-flow.json'), JSON.stringify(flow, null, 1));
   writeFileSync(join(out, 'campaign.json'), JSON.stringify(r.campaign, null, 1));
   writeFileSync(join(out, 'weapons.json'), JSON.stringify(r.weapons, null, 1));
   writeFileSync(join(out, 'sounds.json'), JSON.stringify({ sfxRefs: r.sfxRefs, voiceRefs: r.voiceRefs, ambient: r.ambient }, null, 1));

@@ -174,3 +174,15 @@ test('Cifrado GL en todos los paquetes y configuraciones de armas', { skip }, as
   assert.equal(s.glCipher.pairs, 50); assert.equal(s.glCipher.pairsWordExact, 50);
   assert.deepEqual(Object.keys(s.weapons).sort(), ['assault_rifle', 'drone_launcher', 'handgun', 'plasmagun', 'rocket_launcher', 'shotgun', 'sniper_rifle']);
 });
+
+test('Progresión: EndLevel de los CFF coincide con el orden del ejecutable', { skip }, async () => {
+  const { r } = await data();
+  const { missionFlow } = await import('../reverse-engineering/ai/missions.mjs');
+  const f = missionFlow(r);
+  assert.equal(f.filter(x => x.endLevelMatchesNext).length, 10);
+  assert.deepEqual(f.filter(x => x.endLevelEmptyOnly).map(x => x.index), [3, 11, 12]); // EndLevel con lista vacía
+  const obj = f.flatMap(x => x.objectives);
+  assert.equal(obj.length, 80); assert.equal(obj.filter(o => o.resolved).length, 80);
+  assert.equal(f.reduce((a, x) => a + x.saves.length, 0), 18); // órdenes Save en CFF de campaña
+  assert.deepEqual(Object.keys(f[12].enemies), ['finalBoss']);
+});
