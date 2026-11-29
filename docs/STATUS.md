@@ -18,6 +18,10 @@ Reconstrucción educativa e independiente de Anniversary. Primero N.O.V.A. 1; co
 - v0.112: cinco enemigos/jefes, siete bancos, 155 clips contando variantes, 271 nodos, 54 piezas, 7696 vértices, 8738 triángulos. 320 pistas vinculadas por hipótesis; 70 no interpretadas. Las 149 animaciones con skinning tienen alertas en al menos una muestra; jefe final requiere unión de piezas rígidas. No integrados en combate.
 - QA histórico local v0.112: 4380 comprobaciones reportadas. No equivale a una prueba del juego completo; Chromium usó interfaz aislada y Canvas 2D. Android y P2P físico pendientes.
 
+## Hilo IA/eventos (rama feature/ai-events-cff)
+- Cifrado de `consts.bin` resuelto (rotación por palabra + XOR, tabla de 1024 posiciones derivada en local): 354 parámetros originales de IA en 17 listas.
+- CFF 967/967, LVL 19/21 con oleadas, disparadores y enlaces medidos; runtime de eventos con pruebas. Detalle en `docs/AI-EVENTS.md`.
+
 ## Prioridades
 1. Resolver convención TRS, matrices de bind, orden de huesos, pistas escalares y deformaciones en BDAE mediante fixtures independientes.
 2. Ampliar materiales y mecanismos a las 13 misiones; integrar eventos, IA, combate y audio.
