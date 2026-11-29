@@ -32,7 +32,7 @@ export function convertAnimations(files, {source, generator}) {
     });
     stats.files++; stats.tracks += tracks.length; stats.clips += f.clips.length;
     w.add({id: `anim:${f.path}`, kind: 'animation', status: 'hypothesis', skeleton: null, ticksPerSecond: 1000,
-      evidence: 'buffers verified by recover50 (lengths, finite, monotonic time); kind from track name; tick unit assumed ms; nodes unbound',
+      evidence: 'buffers verified by recover50 (lengths, finite, monotonic time); kind from track name; ticksPerSecond=1000 confirmed in executable (CTimelineController); nodes unbound',
       source: {path: f.path, sha256: f.sha256}, tracks, clips: f.clips});
   }
   return {writer: w, stats};
