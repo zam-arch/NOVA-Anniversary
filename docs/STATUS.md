@@ -26,3 +26,6 @@ Reconstrucción educativa e independiente de Anniversary. Primero N.O.V.A. 1; co
 5. Separar el HTML monolítico en módulos y carga local de recursos; evitar versiones redundantes.
 
 La importación de módulos públicos es parcial. No declarar v0.112 completa o jugable desde este repo mientras falte el motor y sus recursos locales.
+
+## Hilo 2 — mapas, materiales y colisiones (rama feature/maps-materials-collision)
+Decodificadores JS en `engine/formats/` (BDAE estático, LVL, COL, BTEX/PVRTC, TGA, materiales, ensamblaje). Convención de cuaternión conjugado en LVL y nodos verificada contra la colisión original. Huecos en suelos de campaña: 2.756 → 768 triángulos. Detalle y matriz de estado en `docs/MAPS-MATERIALS.md`.
