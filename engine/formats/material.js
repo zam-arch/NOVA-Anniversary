@@ -46,12 +46,25 @@ export function classifyMaterial(model, materialIndex, textureInfo = () => null)
     evidence.push('hypothesis: "add" in texture name → additive');
     if (alphaMode === 'opaque' || mat.flag7 === 1) alphaMode = 'additive';
   }
+  // Diffuse-texture alpha with no transparent texture (glass, crystals): drawn blended.
+  if (alphaMode === 'opaque' && diffuse) {
+    const info = textureInfo(diffuse.image);
+    if (info?.alphaDataFraction > 0.05) { alphaMode = 'blend'; evidence.push(`fact: albedo alpha < 250 on ${(info.alphaDataFraction * 100).toFixed(0)} % of texels`, 'hypothesis: albedo alpha blends without a transparent-slot texture'); }
+  }
+  // Collision proxies embedded in prop models: material named col/colision, flat colour, no texture.
+  const collisionProxy = !diffuse && /^(col|colision|collision)(_|\d|$)/i.test(mat.name);
+  if (collisionProxy) evidence.push('fact: collision-proxy material (name + flat colour, no texture)', 'hypothesis: not rendered in the original');
+  // 3ds Max object-colour placeholder (ColorMaterial_<hex>, non-black) on untextured helpers such as
+  // the "*_door_v" blockers and puzzle trigger volumes. Black ColorMaterial_00000000 stays visible.
+  const helper = !diffuse && /^ColorMaterial_(?!00000000$)[0-9A-F]{8}$/i.test(mat.name);
+  if (helper) evidence.push('fact: 3ds Max object-colour material without texture', 'hypothesis: editor helper, not rendered in the original');
+  const hidden = collisionProxy || helper;
   if (mat.flag7 === 1) evidence.push('hypothesis: material word 7 = 1 (76 materials, mostly additive textures)');
   if (fx.transparency < 1) evidence.push(`fact: transparency ${fx.transparency}`);
 
   const color = (slot) => (fx.slots[slot]?.kind === 'color' ? fx.slots[slot].rgba : null);
   return {
-    name: mat.name, effect: fx.name, diffuse, lightmap, opacity: transparent, alphaMode,
+    name: mat.name, effect: fx.name, diffuse, lightmap, opacity: transparent, alphaMode, hidden,
     alphaTest: alphaMode === 'blend', // engine may choose test vs blend; both use the same alpha source
     transparency: fx.transparency, ambientColor: color('ambient'), diffuseColor: color('diffuse'),
     evidence,

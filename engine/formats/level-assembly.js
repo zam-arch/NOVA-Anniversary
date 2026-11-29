@@ -10,7 +10,8 @@ export const STATIC_VISUAL_TYPES = [1, 2, 6, 8, 9, 29, 34, 36, 37, 38, 39, 40, 4
 export const SECTOR_ONLY = [1];
 
 // loadModel({pack, path}) -> parsed BRES model or null (missing). Must be cached by the caller.
-export function collectInstances(lvl, loadModel, { types = STATIC_VISUAL_TYPES, levelConjugate = true, nodeConjugate = false } = {}) {
+// Defaults are the convention verified against the original collision (docs/MAPS-MATERIALS.md §1).
+export function collectInstances(lvl, loadModel, { types = STATIC_VISUAL_TYPES, levelConjugate = true, nodeConjugate = true } = {}) {
   const want = new Set(types);
   const instances = [], draws = [];
   for (const rec of lvl.records) {
@@ -32,10 +33,12 @@ export function collectInstances(lvl, loadModel, { types = STATIC_VISUAL_TYPES, 
 }
 
 // Merges draws into batches keyed by (model, material). Positions/normals are world space.
-export function buildBatches(draws, { classify } = {}) {
+// Groups whose classified material is `hidden` (collision proxies) are dropped unless keepHidden.
+export function buildBatches(draws, { classify, keepHidden = false } = {}) {
   const batches = new Map();
   for (const d of draws) {
     const mesh = d.model.meshes[d.mesh];
+    if (!keepHidden && COLLISION_MESH.test(mesh.name ?? '')) continue; // embedded collision proxy
     const v = mesh.vertices;
     const m = d.matrix, nm = v.normal ? normalMatrix(m) : null, flip = determinant3(m) < 0;
     for (const g of mesh.groups) {
@@ -47,6 +50,7 @@ export function buildBatches(draws, { classify } = {}) {
           positions: [], normals: [], colors: [], uv0: [], uv1: [], indices: [], hasNormal: !!v.normal, hasColor: !!v.color, hasUv0: !!v.uv0, hasUv1: !!v.uv1, sources: new Set() };
         batches.set(key, b);
       }
+      if (b.materialInfo?.hidden && !keepHidden) continue;
       b.sources.add(d.instance.ref);
       const base = b.positions.length / 3, remap = new Map();
       const idx = g.indices;
@@ -73,13 +77,15 @@ export function buildBatches(draws, { classify } = {}) {
       }
     }
   }
-  return [...batches.values()].map((b) => ({
+  return [...batches.values()].filter((b) => b.indices.length).map((b) => ({
     ...b, sources: [...b.sources],
     positions: Float32Array.from(b.positions), normals: b.hasNormal ? Float32Array.from(b.normals) : null,
     colors: b.hasColor ? Uint8Array.from(b.colors) : null, uv0: b.hasUv0 ? Float32Array.from(b.uv0) : null,
     uv1: b.hasUv1 ? Float32Array.from(b.uv1) : null, indices: Uint32Array.from(b.indices),
   }));
 }
+
+export const COLLISION_MESH = /^(col|colision|collision)(_|\d|$)/i;
 
 const keys = new WeakMap();
 let next = 0;

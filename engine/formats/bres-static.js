@@ -214,5 +214,10 @@ export function resolveGroupMaterial(model, group, bindings = []) {
   const b = bindings.find((x) => x.symbol === group.material || x.target === group.material);
   if (b) return { material: b.material, via: 'binding' };
   const m = model.materials.find((x) => x.name === group.material);
-  return m ? { material: m.index, via: 'name' } : { material: -1, via: 'unresolved' };
+  if (m) return { material: m.index, via: 'name' };
+  // Exporter truncation: groups reference "ColorMaterial" while the binding/material is
+  // "ColorMaterial_<hex>". Accept a unique prefix match only.
+  const pref = bindings.filter((x) => x.symbol?.startsWith(group.material + '_'));
+  if (pref.length === 1) return { material: pref[0].material, via: 'binding-prefix' };
+  return { material: -1, via: 'unresolved' };
 }

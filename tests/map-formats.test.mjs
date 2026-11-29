@@ -8,6 +8,7 @@ import { decodePvrtc, decodeBtex, decodeTga, parseBtexHeader } from '../engine/f
 import { classifyMaterial } from '../engine/formats/material.js';
 import { trsMatrix, mul, transformPoint } from '../engine/formats/transform.js';
 import { collectInstances, buildBatches } from '../engine/formats/level-assembly.js';
+import { toRenderSectors } from '../engine/formats/render-sectors.js';
 import { buildBres, buildLvl, buildPvrtc4, wrapBtex } from './fixtures/synthetic-formats.mjs';
 
 const close = (a, b, eps = 1e-4) => a.forEach((x, i) => assert.ok(Math.abs(x - b[i]) < eps, `${a} vs ${b}`));
@@ -158,4 +159,25 @@ test('tga: bottom-left origin is flipped to top-down rows', () => {
   assert.deepEqual(Array.from(t.rgba.subarray(0, 4)), [0, 0, 255, 128]);
   assert.deepEqual(Array.from(t.rgba.subarray(8, 12)), [255, 0, 0, 255]);
   assert.equal(t.origin, 'bottom-left');
+});
+
+test('render sectors: one sector per LVL record in the render-core contract', () => {
+  const model = parseBres(buildBres());
+  const lvl = parseLvl(buildLvl([
+    { type: 1, id: 1, length: 52, trs: [1000, 0, 0, ...Q90Z, 2, 2, 2], refs: { 52: '.\\meshes_bin\\room.bdae' } },
+    { type: 8, id: 2, length: 52, trs: [0, 0, 50, 0, 0, 0, 1, 1, 1, 1], refs: { 52: '.\\meshes_bin\\prop.bdae' } },
+  ]));
+  const { draws } = collectInstances(lvl, () => model);
+  const sectors = toRenderSectors(draws, { classify: classifyMaterial });
+  assert.equal(sectors.length, 2);
+  const [s] = sectors;
+  assert.equal(s.kind, 'sector');
+  assert.equal(s.mesh.indices.length, 3);
+  assert.equal(s.mesh.uvs2.length, 6);
+  close(s.aabb[0], [1000, -200, 0]); close(s.aabb[1], [1200, 0, 0]);
+  const m = s.submeshes[0].material;
+  assert.deepEqual([s.submeshes[0].start, s.submeshes[0].count], [0, 3]);
+  assert.equal(m.texture, 'albedo.tga'); assert.equal(m.lightmap, 'room_LightingMap.tga');
+  assert.equal(m.blend, 'opaque'); assert.equal(m.depthWrite, true); assert.equal(m.vertexColor, true);
+  assert.equal(sectors[1].aabb[0][2], 50);
 });

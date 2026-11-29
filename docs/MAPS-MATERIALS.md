@@ -61,7 +61,7 @@ Texturas no encontradas en el IPA: `consola_container.tga`, `consola_door.tga`, 
 - Distinguir alpha-test y blend; significado de `flag7` y de la ranura 3 del efecto.
 - Orientación vertical de PVR frente a TGA (TGA declara origen abajo-izquierda; PVR sin flag de volteo).
 - Tipos LVL 2, 3, 32 (`portal.bdae`, 322 instancias, probablemente portales de visibilidad) y LVL `level_mp`/`untitled`.
-- Conectar `buildBatches` al renderer WebGL 2 de campaña (el motor completo v0.112 aún no está en el repositorio).
+- Ver sección «Render y capturas» para la conexión al núcleo de render compartido.
 
 ## Archivo recuperado: niveles y geometría que el ejecutable no usa
 
@@ -76,3 +76,18 @@ El ejecutable (`NovaHD`, cadenas en 0x3a178c) lista como multijugador `ship_mp2`
 | `l2_*` (59 BDAE, con `_ai`/`_col`) | Versión previa del nivel 2 | Igual; 144 contactos |
 | `room_command`, `room_control`, `room_nograv*`, `room_toxic_waste*`, `_remake_*` | Salas prototipo con colisión y navegación propias | Sin referencias |
 | `jr_test.bdae`, `jr_room_26.bdae` | Escena de prueba y sala sin usar de la jungla | Sin referencias |
+
+## Render y capturas (QA)
+
+- `engine/formats/render-sectors.js` `toRenderSectors(draws, {classify, lightmapScale})`: un sector por registro LVL con AABB, malla combinada (`positions`, `normals`, `colors`, `uvs`, `uvs2`, `indices`) y submallas con material `{texture, color, lightmap, lightmapScale, blend: opaque|alphaTest|blend|additive, twoSided, depthWrite, vertexColor, status, evidence}`. Es el contrato del núcleo de render (`engine/render/`, rama `feature/render-core`).
+- `tools/maps/preview-renderer.js`: renderer WebGL 2 mínimo sólo para QA (opacos → blend ordenado atrás-delante → aditivos; albedo × color de vértice × lightmap).
+- `tools/maps/capture.mjs`: Chromium headless (SwiftShader) que ensambla cada nivel desde el IPA local y guarda en `local/captures/<nivel>/` una vista cenital y 12 vistas en primera persona desde 4 puntos de aparición/ruta (3 orientaciones cada uno), más `report.json` (lotes, triángulos, texturas ausentes, errores GL). Los 13 niveles: ~60 s.
+
+### Correcciones encontradas con las capturas
+
+| Problema visible | Causa | Corrección | Estado |
+|---|---|---|---|
+| Bloques blancos sólidos en la jungla, suelo gris plano en el búnker | Mallas de colisión incrustadas en props (`colision_mesh`, materiales `col`/`colision` de color rojo sin textura) se dibujaban | `hidden` en `classifyMaterial` y `COLLISION_MESH` en `buildBatches` | hecho (nombre + color plano); que el original no las dibuje es hipótesis fuerte |
+| Cajas magenta en puertas | Las puertas `*_door_v*.bdae` y `jr_door.bdae` sólo contienen cajas con material `ColorMaterial_<hex>` (color de objeto de 3ds Max); la puerta visible es `*_mesh.bdae` con banco `*_anim.bdae` | materiales `ColorMaterial_` no negros sin textura → ayudante oculto | hipótesis |
+| Grupos sin material (warthog, jr_door, container_puzzle) | El grupo nombra `ColorMaterial` y el enlace `ColorMaterial_<hex>` (truncado del exportador) | `resolveGroupMaterial` acepta prefijo único | hecho |
+| Cristales opacos (`jr_glass`, `cristal`) | Alfa sólo en la textura difusa, ranura transparent con color | alfa del albedo > 5 % de texels → `blend` | hipótesis |
