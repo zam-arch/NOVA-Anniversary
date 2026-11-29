@@ -1,0 +1,2203 @@
+{
+ "source_sha256": "eb357459ac8a1b8bc91eaddd6eb556fa5c3d5137f550199dd01abbe8d5981f4e",
+ "generated_by": "tools/migration/modularize.mjs",
+ "dataThreshold": 1024,
+ "blocks": [
+  {
+   "index": 0,
+   "type": "style",
+   "file": "style-0.css"
+  },
+  {
+   "index": 1,
+   "type": "script",
+   "file": "boot-1.js"
+  },
+  {
+   "index": 2,
+   "type": "script",
+   "modules": [
+    "000-core.js",
+    "001-v037-aurora.js",
+    "002-v035-graphics.js",
+    "003-v029-navigation.js",
+    "004-v008-physics.js",
+    "005-v090-scope.js",
+    "006-v088-patch.js",
+    "007-v091-scope.js",
+    "008-v088-patch.js",
+    "009-v090-scope.js",
+    "010-v097-scope.js",
+    "011-v088-patch.js",
+    "012-v063-combat.js",
+    "013-v064-combat.js",
+    "014-v065-grenade.js",
+    "015-v066-pickup.js",
+    "016-v067-powerup.js",
+    "017-v066-pickup.js",
+    "018-v019-upgrade19.js",
+    "019-v020-upgrade20.js",
+    "020-v069-sprint.js",
+    "021-v068-p2p.js",
+    "022-v071-locomotion.js",
+    "023-v020-upgrade20.js",
+    "024-v019-upgrade19.js",
+    "025-v006-upgrade06.js",
+    "026-v007-input.js",
+    "027-v021-map.js",
+    "028-v007-input.js",
+    "029-v008-physics.js",
+    "030-v009-gameplay.js",
+    "031-v023-hud.js",
+    "032-v010-hud.js",
+    "033-v023-hud.js",
+    "034-v010-hud.js",
+    "035-v011-arsenal.js",
+    "036-v030-input.js",
+    "037-v011-arsenal.js",
+    "038-v012-visual.js",
+    "039-v083-fiend.js",
+    "040-v012-visual.js",
+    "041-v084-camera.js",
+    "042-v012-visual.js",
+    "043-v013-effects.js",
+    "044-v015-pistol.js",
+    "045-v011-arsenal.js",
+    "046-v015-pistol.js",
+    "047-v016-reload.js",
+    "048-v036-gamepad.js",
+    "049-v024-gamepad.js",
+    "050-v025-horde.js",
+    "051-v026-fiend.js",
+    "052-v028-horde.js",
+    "053-v026-fiend.js",
+    "054-v029-navigation.js",
+    "055-v031-navigation.js",
+    "056-v029-navigation.js",
+    "057-v032-navigation.js",
+    "058-v029-navigation.js",
+    "059-v032-navigation.js",
+    "060-v040-navigation.js",
+    "061-v029-navigation.js",
+    "062-v038-ui.js",
+    "063-v029-navigation.js",
+    "064-v028-horde.js",
+    "065-v027-arsenal.js",
+    "066-v081-drone.js",
+    "067-v011-arsenal.js",
+    "068-v027-arsenal.js",
+    "069-v041-patch.js",
+    "070-v027-arsenal.js",
+    "071-v084-camera.js",
+    "072-v027-arsenal.js",
+    "073-v072-sniper.js",
+    "074-v073-sniper.js",
+    "075-v074-sniper.js",
+    "076-v075-sniper.js",
+    "077-v074-sniper.js",
+    "078-v075-sniper.js",
+    "079-v097-scope.js",
+    "080-v075-sniper.js",
+    "081-v074-sniper.js",
+    "082-v076-rocket.js",
+    "083-v077-rocket.js",
+    "084-v078-plasma.js",
+    "085-v079-plasma.js",
+    "086-v080-drone.js",
+    "087-v081-drone.js",
+    "088-v027-arsenal.js",
+    "089-v017-menu.js",
+    "090-v038-ui.js",
+    "091-v017-menu.js",
+    "092-v040-navigation.js",
+    "093-v019-upgrade19.js",
+    "094-v020-upgrade20.js",
+    "095-v043-online.js",
+    "096-v044-p2p.js",
+    "097-v068-p2p.js",
+    "098-v047-p2p.js",
+    "099-v068-p2p.js",
+    "100-v058-menu.js",
+    "101-v093-campaign.js",
+    "102-v098-campaign.js",
+    "103-v099-campaign.js",
+    "104-v100-campaign.js",
+    "105-v101-campaign.js",
+    "106-v102-campaign.js",
+    "107-v103-campaign.js",
+    "108-v104-campaign.js",
+    "109-v110-mechanism.js",
+    "110-v111-lifts.js",
+    "111-v108-campaign.js",
+    "112-v104-campaign.js",
+    "113-v105-campaign.js",
+    "114-v106-resources.js",
+    "115-v107-audio.js",
+    "116-v106-resources.js",
+    "117-v112-characters.js",
+    "118-v093-campaign.js",
+    "119-v058-menu.js",
+    "120-v094-menu.js",
+    "121-v095-patch.js",
+    "122-v096-menu.js"
+   ]
+  }
+ ],
+ "splitData": [
+  {
+   "id": 0,
+   "kind": "data-uri",
+   "name": "image-png",
+   "bytes": 202994,
+   "sha256": "719bd885c85531f21fcf5061b6cbfd0e1c6b9d9ec4d999ffe68bb2cc1a2f20dd"
+  },
+  {
+   "id": 1,
+   "kind": "data-uri",
+   "name": "image-png",
+   "bytes": 294,
+   "sha256": "8ec24a1944a8c2ef1affd18e4ccec39217d9d320adfec12af9f177c919bf4daa"
+  },
+  {
+   "id": 2,
+   "kind": "literal",
+   "name": "ASSETS",
+   "bytes": 81403156,
+   "sha256": "29d11a402de0c131c3526401898d4bc06f74fe98d24805189ab87b4f0cf53c39"
+  },
+  {
+   "id": 3,
+   "kind": "literal",
+   "name": "aurora37",
+   "bytes": 2700612,
+   "sha256": "712fa8034e6208752de548d79990c07aafc6f5465b15168ba438f787a5f4565d"
+  },
+  {
+   "id": 4,
+   "kind": "literal",
+   "name": "atlasData52",
+   "bytes": 402571,
+   "sha256": "57e9862488a96be3713090bb8adddeefbab7313f850cee1dd9827e9e04bace4d"
+  },
+  {
+   "id": 5,
+   "kind": "literal",
+   "name": "compositionData53",
+   "bytes": 154842,
+   "sha256": "01f3ac7fc9166397fd805737490bbbd7b964057f64c0d5988591ad67c95f48a9"
+  },
+  {
+   "id": 6,
+   "kind": "literal",
+   "name": "morph55Rows",
+   "bytes": 372858,
+   "sha256": "8cbb577e7ea50ccfd282b975b3b32798db062f131a4610a65b60871947d944f0"
+  },
+  {
+   "id": 7,
+   "kind": "literal",
+   "name": "skin56Data",
+   "bytes": 271055,
+   "sha256": "d322fe57d7a44f1e1974be0a3c091db5c350f7eeb45b13d76c627bd57a6c1f6c"
+  },
+  {
+   "id": 8,
+   "kind": "literal",
+   "name": "fiend82Data",
+   "bytes": 1421898,
+   "sha256": "f4f446955efccfcab816c5b327027f7ceae2f28ecfd684e43f7a559f90f7af94"
+  },
+  {
+   "id": 9,
+   "kind": "literal",
+   "name": "grunt92Data",
+   "bytes": 1281307,
+   "sha256": "99a2fb208c43271026aa8576c9f5ff87977b7f48061b186bb1ea83c5507341b5"
+  },
+  {
+   "id": 10,
+   "kind": "literal",
+   "name": "marine46Data",
+   "bytes": 819300,
+   "sha256": "4a815bf64d178da85d263c0b993c48a0966504416135312744dd108d860353be"
+  },
+  {
+   "id": 11,
+   "kind": "literal",
+   "name": "MENU58",
+   "bytes": 666680,
+   "sha256": "78130bd2b41d7dab813e8d6356b6d7ed4580fd2baccda3d6be8acd524534e8f5"
+  },
+  {
+   "id": 12,
+   "kind": "literal",
+   "name": "campaignData93",
+   "bytes": 358307,
+   "sha256": "dac5de3f3bbee097bac8f351f0dd74b1a764f0703ce071c5106a1c503491fdc2"
+  },
+  {
+   "id": 13,
+   "kind": "literal",
+   "name": "campaignGeometryData98",
+   "bytes": 1493249,
+   "sha256": "2a15a17daefe7278a62052eac6f66c3cb630e61904fc2ada17ff67a6d09eaade"
+  },
+  {
+   "id": 14,
+   "kind": "literal",
+   "name": "campaignData99",
+   "bytes": 9649386,
+   "sha256": "0836ea904f986467126a43ef70d841f32345d79e6fdbb9e5195b2c9d60f9cee5"
+  },
+  {
+   "id": 15,
+   "kind": "literal",
+   "name": "campaignBindings101",
+   "bytes": 237707,
+   "sha256": "19faec0f949ec751f9a3b48862fb991d9515b07ff2a7a48224934cf42fa9da32"
+  },
+  {
+   "id": 16,
+   "kind": "literal",
+   "name": "campaignMechanisms102",
+   "bytes": 220530,
+   "sha256": "e2fc01246f80f94452a85c2308cc5bf5a2d489dbfa6020242e6409c0f6176bb6"
+  },
+  {
+   "id": 17,
+   "kind": "literal",
+   "name": "campaignMechanismMaterials104",
+   "bytes": 2341835,
+   "sha256": "ac24de760e1166df3cfcf7dad26bb197572b4227111cebc304fd10a28ed830a9"
+  },
+  {
+   "id": 18,
+   "kind": "literal",
+   "name": "campaignBatch105",
+   "bytes": 2299705,
+   "sha256": "fda735a41ead96a80c33966d796ac97a6047fc1cb8dc1ca385226e87374d6e8f"
+  },
+  {
+   "id": 19,
+   "kind": "literal",
+   "name": "resourceData106",
+   "bytes": 3956718,
+   "sha256": "c2fc0a598c95eb2eed769559ee6b0bb809be2419255a6a03078b7c603ec4077e"
+  },
+  {
+   "id": 20,
+   "kind": "literal",
+   "name": "audioData107",
+   "bytes": 5729163,
+   "sha256": "414473a9dd196c35df3f41f9ea9318d4ed026174713b5137efdcd2b035c78ec6"
+  },
+  {
+   "id": 21,
+   "kind": "literal",
+   "name": "characterData112",
+   "bytes": 10133578,
+   "sha256": "1b990545c058afe37e2e9addb3fde1db8ce976b6df3e9c9eb0895b4ee173c115"
+  },
+  {
+   "id": 22,
+   "kind": "data-uri",
+   "name": "image-webp",
+   "bytes": 110759,
+   "sha256": "621f7177c8b057aa2c1d0dfec1da01d324c860757d36f30bb17541736409aefc"
+  },
+  {
+   "id": 23,
+   "kind": "data-uri",
+   "name": "image-webp",
+   "bytes": 23267,
+   "sha256": "310ab0e2722857a66c1733e73249462c02362e315eb9cf25a3fdfa230a6e8528"
+  },
+  {
+   "id": 24,
+   "kind": "literal",
+   "name": "MENU_ANIM96",
+   "bytes": 218809,
+   "sha256": "8d01124ecb92c496e86b654ed3a8429fbc629818888a1eba27fbeceb4e0879d8"
+  },
+  {
+   "id": 25,
+   "kind": "data-uri",
+   "name": "image-webp",
+   "bytes": 40419,
+   "sha256": "f46f5f13cbe11b456439dec3a566fc6bee59f028c4b0b841d06c3daa39b09534"
+  }
+ ],
+ "moduleData": [
+  {
+   "id": "5c21869abe60",
+   "bytes": 346716,
+   "sha256": "5c21869abe60b5fed8f1d74a5837df19791c81421c645c9380bf90ea7eee195c"
+  },
+  {
+   "id": "48417a0bfa26",
+   "bytes": 285569,
+   "sha256": "48417a0bfa26586f2bebe40a79bd7c640cbe43c4a8cb6e757972e050610c9a8c"
+  },
+  {
+   "id": "0bd5c69c130f",
+   "bytes": 35894,
+   "sha256": "0bd5c69c130fbe1c34c6b26eb9a45f781641277bb273bdf32c855b2f4831c1aa"
+  },
+  {
+   "id": "62ad551a8912",
+   "bytes": 3534,
+   "sha256": "62ad551a8912d56f14ef756b50e8a2d961b14629dd0fc416e0d5f170720bd00f"
+  },
+  {
+   "id": "c8eff354414d",
+   "bytes": 1779,
+   "sha256": "c8eff354414d2c4084310d45e91555e4121fd6a08cb5f7b926db108ff9490160"
+  },
+  {
+   "id": "9e0b470a7921",
+   "bytes": 365847,
+   "sha256": "9e0b470a7921376cdeae313d17966216eb3171ad5d113498c0038c9e6f47f291"
+  },
+  {
+   "id": "5d6b592299c5",
+   "bytes": 332991,
+   "sha256": "5d6b592299c5d3cfa2d00bd7847ea092fe844cb702466f1f255778dea6974e61"
+  },
+  {
+   "id": "cd712f664cc2",
+   "bytes": 8753,
+   "sha256": "cd712f664cc242b748b56d980028e386ddf1c4ffdd8cc3244a7247dfa050eae2"
+  },
+  {
+   "id": "4b45ea23b23d",
+   "bytes": 91868,
+   "sha256": "4b45ea23b23d180b2efa9d516252dbc50750f01d624d098a61f6ed03d61d6d49"
+  },
+  {
+   "id": "490971a8afb5",
+   "bytes": 17970,
+   "sha256": "490971a8afb50fbd8470ce393d8a4d82e04f251e6003fdfe510a2b030f5964b7"
+  },
+  {
+   "id": "da445ad41916",
+   "bytes": 21788,
+   "sha256": "da445ad419169125bb98134cd42beec573210d2dd5210a831cff839d4d8870ab"
+  },
+  {
+   "id": "74529141dde8",
+   "bytes": 37805,
+   "sha256": "74529141dde810aaca41cac6070edd8bb2b7497e62393cc8b3b17a9e397c08eb"
+  },
+  {
+   "id": "2c8a904ac8fa",
+   "bytes": 989106,
+   "sha256": "2c8a904ac8fa49b952667e74b3503c6983058a48a592c590dd322aad877af2c0"
+  },
+  {
+   "id": "c845240e8a0c",
+   "bytes": 5571,
+   "sha256": "c845240e8a0c579a46c83f3f4d34bb192ef7e1a4f319eb96f57823937a6ea2f6"
+  },
+  {
+   "id": "1552df57450b",
+   "bytes": 98372,
+   "sha256": "1552df57450b7b9ddf8ef5ea30d6b2f49d87ab92cf7bb2493a9ce482dcf9e45e"
+  },
+  {
+   "id": "f2b2359ee511",
+   "bytes": 2292,
+   "sha256": "f2b2359ee51178f86b06305e966834164421893f3bb0ffda2294625eaaf03858"
+  },
+  {
+   "id": "8bfe0113df7c",
+   "bytes": 3993,
+   "sha256": "8bfe0113df7ca3364e3a7b4dbcf8ac9a2a308042514b12b7aab43b74801662d3"
+  },
+  {
+   "id": "8b05cbfd784e",
+   "bytes": 41783,
+   "sha256": "8b05cbfd784e56bbfe0de992801cbc555512152bb41efc7102604769fddf7665"
+  }
+ ],
+ "modules": [
+  {
+   "file": "000-core.js",
+   "subsystem": "core",
+   "bytes": 35,
+   "sha256": "1dae35a7ed87885e2546f1753451f36ac06d6b8f6635b9d502b9372de20c4d29",
+   "declares": [
+    "ASSETS"
+   ]
+  },
+  {
+   "file": "001-v037-aurora.js",
+   "subsystem": "v037-aurora",
+   "bytes": 1588,
+   "sha256": "7fa71b5f17f5b4af0086388a9fa6aaf15aca4679638ee98d4fd08e9832c88085",
+   "declares": [
+    "aurora37",
+    "$",
+    "c",
+    "gl",
+    "ctx",
+    "p",
+    "loc",
+    "groups",
+    "cache",
+    "generation",
+    "mode",
+    "wire",
+    "textured",
+    "flip",
+    "yaw",
+    "pitch",
+    "dist",
+    "pos",
+    "target",
+    "joy",
+    "keys",
+    "last",
+    "drag",
+    "padId",
+    "model",
+    "frame",
+    "ready",
+    "sub",
+    "add",
+    "mul",
+    "cross",
+    "dot",
+    "unit",
+    "look",
+    "perspective",
+    "matmul",
+    "bytes",
+    "image",
+    "shader"
+   ]
+  },
+  {
+   "file": "002-v035-graphics.js",
+   "subsystem": "v035-graphics",
+   "bytes": 7853,
+   "sha256": "f10b15bd4aedbdc5f1730eaf4c0ab197b2239550b7d48487a3466c6ff9bf636f",
+   "declares": [
+    "profiles35",
+    "graphics35",
+    "aniso35",
+    "maxAniso35",
+    "lastProjection35",
+    "projection35",
+    "filter35",
+    "initGraphics35",
+    "setGraphics35",
+    "graphicsMenu35",
+    "graphicsState35",
+    "initGL",
+    "texture",
+    "load",
+    "floors",
+    "walls",
+    "cv",
+    "spawn",
+    "currentMap",
+    "rayTriangles"
+   ]
+  },
+  {
+   "file": "003-v029-navigation.js",
+   "subsystem": "v029-navigation",
+   "bytes": 2033,
+   "sha256": "e0cf427839da878c72160285e8182cbd86af4658f28153b67d155221d0501846",
+   "declares": [
+    "nav29",
+    "setupCollision",
+    "floorAt",
+    "wallDist",
+    "canWalk"
+   ]
+  },
+  {
+   "file": "004-v008-physics.js",
+   "subsystem": "v008-physics",
+   "bytes": 2716,
+   "sha256": "45e934f13c0025308ed784d0105219819497f86688704a94893216f3e2ec804c",
+   "declares": [
+    "walkOld08",
+    "reset",
+    "mc",
+    "minimap",
+    "direction",
+    "clipProject"
+   ]
+  },
+  {
+   "file": "005-v090-scope.js",
+   "subsystem": "v090-scope",
+   "bytes": 127,
+   "sha256": "5e042c2c867de94705782f4b6908cd4b70c1eacf491129a69928461f0eebf6fb",
+   "declares": [
+    "rangeCache90"
+   ]
+  },
+  {
+   "file": "006-v088-patch.js",
+   "subsystem": "v088-patch",
+   "bytes": 341,
+   "sha256": "21cb99297df25e8ebc994c90cdf2db7b2c7fb6852c7ff6f8e6773a92df121c0b",
+   "declares": [
+    "scopeState88"
+   ]
+  },
+  {
+   "file": "007-v091-scope.js",
+   "subsystem": "v091-scope",
+   "bytes": 265,
+   "sha256": "d409c5dd7bc2328f5b3b0cd8543aa32d2ae0b23bdc135e2d1aff41473b094961",
+   "declares": [
+    "scopeSensitivity91"
+   ]
+  },
+  {
+   "file": "008-v088-patch.js",
+   "subsystem": "v088-patch",
+   "bytes": 594,
+   "sha256": "41e0355d25855431276a7d3bd6b53180eff0dfd56ccf1aab02c40cd695ac5e14",
+   "declares": [
+    "scopeVisible88",
+    "scopeRangeText88"
+   ]
+  },
+  {
+   "file": "009-v090-scope.js",
+   "subsystem": "v090-scope",
+   "bytes": 105,
+   "sha256": "f2498c0c62de24f1983ef4b9541e56d6e985bff6d8f7b67f62846ca50df72ad5",
+   "declares": [
+    "scopeExit90"
+   ]
+  },
+  {
+   "file": "010-v097-scope.js",
+   "subsystem": "v097-scope",
+   "bytes": 547,
+   "sha256": "bdb440ba8ec4211e9fc74ec0831e56f3675a46f5b1423d3d55e15b4d21de1ec9",
+   "declares": [
+    "setupScope97"
+   ]
+  },
+  {
+   "file": "011-v088-patch.js",
+   "subsystem": "v088-patch",
+   "bytes": 8208,
+   "sha256": "7b88d8ce622ef14ab3f3c741fc2193905b2259fd6bfa33c96872a321139eb3aa",
+   "declares": [
+    "updateScope88",
+    "render",
+    "c.onpointerdown",
+    "c.onpointermove",
+    "c.onpointerup",
+    "c.onwheel",
+    "pad",
+    "jmove",
+    "pad.onpointerdown",
+    "pad.onpointermove",
+    "pad.onpointerup",
+    "onkeydown",
+    "onkeyup",
+    "onblur",
+    "setMode",
+    "fiend62Event",
+    "fiend62Damage",
+    "fiend62Play"
+   ]
+  },
+  {
+   "file": "012-v063-combat.js",
+   "subsystem": "v063-combat",
+   "bytes": 3245,
+   "sha256": "95a02b9bc24200f8af439d86a00251832f1ec4a0673acf296e19e815f4e41e48",
+   "declares": [
+    "plasmaCurve63",
+    "plasmaScale63",
+    "plasmaImpact63",
+    "plasmaVisible63",
+    "playerDamage63",
+    "resetCombat63"
+   ]
+  },
+  {
+   "file": "013-v064-combat.js",
+   "subsystem": "v064-combat",
+   "bytes": 1482,
+   "sha256": "8a83a78b22f01c7a872acfb60b4abc79a46a19b9f799f6891c52d415cb16e0b0",
+   "declares": [
+    "metalCurves64",
+    "metalSample64",
+    "metalImpact64",
+    "metalDraw64"
+   ]
+  },
+  {
+   "file": "014-v065-grenade.js",
+   "subsystem": "v065-grenade",
+   "bytes": 2982,
+   "sha256": "abe65fdad57fb446fbcadd35af3f7a26a65c6822f1af418b0c909d41d9df2c14",
+   "declares": [
+    "grenadeModel65",
+    "grenades65",
+    "grenadeGroups65",
+    "grenadeRules65",
+    "grenadeAllowed65",
+    "grenadeThrow65",
+    "grenadeContact65",
+    "grenadeBlast65",
+    "grenadeStep65",
+    "grenadeDraw65",
+    "grenadeFx65"
+   ]
+  },
+  {
+   "file": "015-v066-pickup.js",
+   "subsystem": "v066-pickup",
+   "bytes": 46,
+   "sha256": "dfe42370c2395e216863c46d82620e3c2a066b1c394720b165ded840c7ca7095",
+   "declares": [
+    "pickupData66"
+   ]
+  },
+  {
+   "file": "016-v067-powerup.js",
+   "subsystem": "v067-powerup",
+   "bytes": 1006,
+   "sha256": "437e04605af76c93e378388a32d59a5ff4d31c0f5c7f5c87c108df2eba6848e8",
+   "declares": [
+    "powerupData67",
+    "powerupVisual67"
+   ]
+  },
+  {
+   "file": "017-v066-pickup.js",
+   "subsystem": "v066-pickup",
+   "bytes": 12275,
+   "sha256": "14b8184842545b205e0be11e5c3a13f927cd501b362f3bae19301f33bfbad43a",
+   "declares": [
+    "pickupGroups66",
+    "isGrenadePickup66",
+    "pickupVisual66",
+    "arena",
+    "cfg",
+    "cap",
+    "initial",
+    "maxAmmo",
+    "entityPoint",
+    "doors",
+    "pickups",
+    "candidates",
+    "clip",
+    "reserve",
+    "score",
+    "shots",
+    "hits",
+    "fireHeld",
+    "shotDelay",
+    "reloadLeft",
+    "recoil",
+    "flash",
+    "hitFlash",
+    "gameTime",
+    "spawnIndex",
+    "arenaActive",
+    "doorPreview",
+    "targets",
+    "arenaGroups",
+    "weaponGroups",
+    "muted",
+    "audioCtx",
+    "audioBuffers",
+    "audioPromise",
+    "noticeLeft",
+    "reloadDuration",
+    "translation",
+    "rotateY",
+    "rotateX",
+    "entityTransform"
+   ]
+  },
+  {
+   "file": "018-v019-upgrade19.js",
+   "subsystem": "v019-upgrade19",
+   "bytes": 364,
+   "sha256": "9cc6d7679e3599805cbf6c3fa2766551eb07f7527ad6ff6c02ba3ab0a54fb5c4",
+   "declares": [
+    "previewPortals19",
+    "depthBunker19",
+    "drawPortals19"
+   ]
+  },
+  {
+   "file": "019-v020-upgrade20.js",
+   "subsystem": "v020-upgrade20",
+   "bytes": 4722,
+   "sha256": "b71bcb1d22bfe232c5aa7f580256f7bc1248a3cfca75ec6447f79a4edaca7ef2",
+   "declares": [
+    "showProps20",
+    "bunkerProps20",
+    "drawBunkerProps20",
+    "worldPass20",
+    "drawArena",
+    "rig",
+    "rigFrames",
+    "handGroups",
+    "rigEnabled",
+    "animName",
+    "animClock",
+    "fireAnim",
+    "moveSpeed",
+    "velocity",
+    "jumpOffset",
+    "jumpVelocity",
+    "groundY",
+    "jumpRequest",
+    "worldFov",
+    "lookSensitivity",
+    "eyeHeight",
+    "weaponOffsetX",
+    "weaponOffsetY",
+    "weaponDistance",
+    "renderScale",
+    "weaponFov",
+    "weaponYaw",
+    "weaponPitch",
+    "legacyPose",
+    "animPreview",
+    "lastAnim",
+    "rigPose",
+    "blendFrom",
+    "blendTime",
+    "clamp",
+    "initFidelity",
+    "resetMotion",
+    "requestJump"
+   ]
+  },
+  {
+   "file": "020-v069-sprint.js",
+   "subsystem": "v069-sprint",
+   "bytes": 2335,
+   "sha256": "f7be8cd847790a58f67cc7e58d0945b3c21f06723eace1fbbc3771173d716bf0",
+   "declares": [
+    "touchSprint69",
+    "sprintGesture69",
+    "clearTouchSprint69",
+    "sprintButtonPosition69",
+    "updateSprintGesture69",
+    "placeSprint69",
+    "refreshSprint69"
+   ]
+  },
+  {
+   "file": "021-v068-p2p.js",
+   "subsystem": "v068-p2p",
+   "bytes": 1471,
+   "sha256": "d5331e565a8892776fd3a076f844f5befcca22f9dd3a3e2459baa72bf170d030",
+   "declares": [
+    "sprint68",
+    "sprinting68",
+    "sprintSpeed68",
+    "toggleSprint68",
+    "resetSprint68",
+    "updateMotion"
+   ]
+  },
+  {
+   "file": "022-v071-locomotion.js",
+   "subsystem": "v071-locomotion",
+   "bytes": 6802,
+   "sha256": "5d24c74c567661c2a64c46e58d1ad91e8b93037f06005e1f59abcff0532fd8c1",
+   "declares": [
+    "walkRate71",
+    "sampleRig",
+    "applyRig",
+    "drawViewWeapon",
+    "setupFidelity",
+    "materialFix",
+    "splitDoors",
+    "hiddenMeshes",
+    "lastInspect",
+    "materialKind"
+   ]
+  },
+  {
+   "file": "023-v020-upgrade20.js",
+   "subsystem": "v020-upgrade20",
+   "bytes": 3489,
+   "sha256": "c52886a0e1a7da2bdbd642bc124e53f2551d027d8821229802a5decef5728c16",
+   "declares": [
+    "mapFix20",
+    "mapGlow20",
+    "mapKind20",
+    "effectiveKind",
+    "groupCenter",
+    "meshKey",
+    "isHidden",
+    "entityHidden",
+    "setMaterial",
+    "beam59Track",
+    "beam59Offset",
+    "drawWorldGroup",
+    "drawWorldTransparents"
+   ]
+  },
+  {
+   "file": "024-v019-upgrade19.js",
+   "subsystem": "v019-upgrade19",
+   "bytes": 3338,
+   "sha256": "cee59934080b0fe2d0b618b836aa8cd8349eb5f36556c4ce6b4a652cfb91808d",
+   "declares": [
+    "sampleMapTrack19",
+    "doorMatrix",
+    "pointMatrix",
+    "inspectRay",
+    "positionMuzzle",
+    "releaseInputs",
+    "updateFovReadout"
+   ]
+  },
+  {
+   "file": "025-v006-upgrade06.js",
+   "subsystem": "v006-upgrade06",
+   "bytes": 2266,
+   "sha256": "a3ffd49f9997a4cf1ac4b225fe9fb3e6be1a578b4a78f27e6a8a857f9a99a3ae",
+   "declares": [
+    "setupVisual06",
+    "fireTouch",
+    "blockedInput",
+    "applyLookDelta",
+    "consume",
+    "capture",
+    "dropCapture"
+   ]
+  },
+  {
+   "file": "026-v007-input.js",
+   "subsystem": "v007-input",
+   "bytes": 4360,
+   "sha256": "b3c01c6f134545737efe9712d144483eb35174050a98cf6ab3be165b7ffb205a",
+   "declares": [
+    "setupTouch07",
+    "mapModels",
+    "jumpPads",
+    "launch07",
+    "padCooldown07",
+    "entities07",
+    "configureMap07",
+    "launchPad07"
+   ]
+  },
+  {
+   "file": "027-v021-map.js",
+   "subsystem": "v021-map",
+   "bytes": 3488,
+   "sha256": "b621a57cba99b98bd63820cea8d6ca68d7f30fe97950a4b440494d2d9690abce",
+   "declares": [
+    "padFix21",
+    "musicEnabled21",
+    "musicPlayer21",
+    "musicURL21",
+    "musicMap21",
+    "musicError21",
+    "padContact21",
+    "isPadOverlay21",
+    "musicStatus21",
+    "musicSync21",
+    "toggleMusic21",
+    "setup21"
+   ]
+  },
+  {
+   "file": "028-v007-input.js",
+   "subsystem": "v007-input",
+   "bytes": 701,
+   "sha256": "7c96473e01d40a27b99080f2e4c926865e8fd2dd7a7dfa732f8cf61d8e37631d",
+   "declares": [
+    "updateLaunch07",
+    "drawPads07"
+   ]
+  },
+  {
+   "file": "029-v008-physics.js",
+   "subsystem": "v008-physics",
+   "bytes": 1910,
+   "sha256": "fb246c0ce4e84521e76dc2d4ad91e3ddc56a2ec83194bc90c666289552734983",
+   "declares": [
+    "airborne08",
+    "fallStart08",
+    "landings08",
+    "floorHeights08",
+    "support08",
+    "moveAllowed08",
+    "walk08",
+    "vertical08"
+   ]
+  },
+  {
+   "file": "030-v009-gameplay.js",
+   "subsystem": "v009-gameplay",
+   "bytes": 5024,
+   "sha256": "a0fcd6ba03ec06a588c17fbd2c5a5c8a1db2938cb282490bb08f8c2464bf3243",
+   "declares": [
+    "shield09",
+    "damage09",
+    "jumpBoost09",
+    "extraJump09",
+    "grenades09",
+    "inventory09",
+    "stepDistance09",
+    "stepIndex09",
+    "previous09",
+    "oldAir09",
+    "oldLaunch09",
+    "resetItems09",
+    "pickup09",
+    "updateItems09",
+    "drawPickup09",
+    "itemsUI09",
+    "svg",
+    "I"
+   ]
+  },
+  {
+   "file": "031-v023-hud.js",
+   "subsystem": "v023-hud",
+   "bytes": 1609,
+   "sha256": "d0cbb051a651af715d9adecbb529683e439fd59a71dd02370a2522f5f9766bdc",
+   "declares": [
+    "oldAnchors23",
+    "anchors23",
+    "defaults23",
+    "sameLayout23",
+    "oldDefaults23"
+   ]
+  },
+  {
+   "file": "032-v010-hud.js",
+   "subsystem": "v010-hud",
+   "bytes": 352,
+   "sha256": "410e81fa6d9d8020c80b5e9f3f03e6bcf54804e8c134f1616c3bfbc7232326ec",
+   "declares": [
+    "hudDefs10",
+    "hudDefaults10"
+   ]
+  },
+  {
+   "file": "033-v023-hud.js",
+   "subsystem": "v023-hud",
+   "bytes": 42,
+   "sha256": "afaeb9f4a00cef5cfb37d970a9b46ef02bf90a0ae394771fc4c62b9a202c016b",
+   "declares": [
+    "autoHud23",
+    "hudSnapshotAuto23"
+   ]
+  },
+  {
+   "file": "034-v010-hud.js",
+   "subsystem": "v010-hud",
+   "bytes": 8532,
+   "sha256": "c95826b06752168f20b09f42240968b41f330b617432b1ce66cc297b31925d29",
+   "declares": [
+    "hudLayout10",
+    "hudEdit10",
+    "hudSelected10",
+    "hudDrag10",
+    "hudSnapshot10",
+    "stepVol10",
+    "weaponIndex10",
+    "stepVoice10",
+    "stepLast10",
+    "stepClock10",
+    "stepCount10",
+    "saveHud10",
+    "placeHud10",
+    "selectHud10",
+    "openEditor10",
+    "closeEditor10",
+    "weapons10",
+    "weaponRows10",
+    "weaponRowsLegacy10",
+    "showWeapons10",
+    "closeWeapons10",
+    "hudUpdate10",
+    "setupHud10",
+    "stepSound10",
+    "updateSteps10"
+   ]
+  },
+  {
+   "file": "035-v011-arsenal.js",
+   "subsystem": "v011-arsenal",
+   "bytes": 8628,
+   "sha256": "49cb4192587739d33b51701396db596d39fe718510d0ed2c96a2ed74e2e774db",
+   "declares": [
+    "shotgun11",
+    "sc11",
+    "profiles11",
+    "active11",
+    "stock11",
+    "shotParts11",
+    "shotClips11",
+    "shotPose11",
+    "shotAnim11",
+    "shotClock11",
+    "shotBlend11",
+    "shotBlendLeft11",
+    "pumpAt11",
+    "store11",
+    "resetWeapons11",
+    "applyProfile11",
+    "equip11",
+    "addAmmo11",
+    "grantShot11",
+    "initShot11",
+    "sampleShot11",
+    "drawShot11",
+    "fireShot11",
+    "hudShown11",
+    "hudWeapon11",
+    "weaponRows11"
+   ]
+  },
+  {
+   "file": "036-v030-input.js",
+   "subsystem": "v030-input",
+   "bytes": 2513,
+   "sha256": "811ad9b85fb0037edcc862c8807585b09e6d5596fd5ec4915d8a84c6b7b726e7",
+   "declares": [
+    "pickupWeapons30",
+    "pickupWeapon30",
+    "cycleWeapon30",
+    "slotsKey30",
+    "updateWeaponSlots30",
+    "setupInput30"
+   ]
+  },
+  {
+   "file": "037-v011-arsenal.js",
+   "subsystem": "v011-arsenal",
+   "bytes": 233,
+   "sha256": "eb859e3ff1c15b6d6cc5711b513bd72ca7528ec291f314a08c4540ef86361a7e",
+   "declares": [
+    "setupArsenal11"
+   ]
+  },
+  {
+   "file": "038-v012-visual.js",
+   "subsystem": "v012-visual",
+   "bytes": 2527,
+   "sha256": "94e356720263bc80a0f24efe7d0e8b761b45b1ab94eb92da1575da3ee01e7cd8",
+   "declares": [
+    "enhanced12",
+    "glow12",
+    "textureStatus12",
+    "materialKind12",
+    "blended12",
+    "worldPass12"
+   ]
+  },
+  {
+   "file": "039-v083-fiend.js",
+   "subsystem": "v083-fiend",
+   "bytes": 374,
+   "sha256": "597890d4c7f77f41509fdc8ed2ab107a658e5ec631b9bbc596fb513e307a0f0d",
+   "declares": [
+    "poseDefaults83"
+   ]
+  },
+  {
+   "file": "040-v012-visual.js",
+   "subsystem": "v012-visual",
+   "bytes": 500,
+   "sha256": "7e10df57423aeebdf931561c9d57bc994e3e71e54ea079d8ff148bea8ac00ed4",
+   "declares": [
+    "poseDefaults12"
+   ]
+  },
+  {
+   "file": "041-v084-camera.js",
+   "subsystem": "v084-camera",
+   "bytes": 824,
+   "sha256": "669490723c42bb6f26396f94049deb4c4f1042972d0d3a09d57096e9f0f45a8f",
+   "declares": [
+    "restorePose84"
+   ]
+  },
+  {
+   "file": "042-v012-visual.js",
+   "subsystem": "v012-visual",
+   "bytes": 2834,
+   "sha256": "bbae85a5cc55906686be2fee88a3cff34a4229a2addcf3b6af4dd7067edd8b61",
+   "declares": [
+    "pose12",
+    "poseKey12",
+    "selectedPose12",
+    "poseFields12",
+    "readPose12",
+    "viewMatrix12",
+    "savePose12",
+    "updatePoseSliders12",
+    "setupVisual12"
+   ]
+  },
+  {
+   "file": "043-v013-effects.js",
+   "subsystem": "v013-effects",
+   "bytes": 3969,
+   "sha256": "6d41eb34c07f11e8fba9b18d0a682c8b291013c6439f8bfd94ff66261a966b4a",
+   "declares": [
+    "kick13",
+    "kickAge13",
+    "kickPower13",
+    "muzzle13",
+    "pendingFx13",
+    "fx13",
+    "fxImages13",
+    "fxGain13",
+    "fxCanvas13",
+    "fxCtx13",
+    "initEffects13",
+    "resetEffects13",
+    "shotEffects13",
+    "updateEffects13",
+    "cameraPitch13",
+    "kickMatrix13",
+    "muzzlePoint13",
+    "impact13",
+    "drawEffects13"
+   ]
+  },
+  {
+   "file": "044-v015-pistol.js",
+   "subsystem": "v015-pistol",
+   "bytes": 132,
+   "sha256": "7d2a20a83f127d2905b0bfd20139e7c58ffa39ee414eab37057794287f5767f4",
+   "declares": [
+    "pistol15",
+    "pc15"
+   ]
+  },
+  {
+   "file": "045-v011-arsenal.js",
+   "subsystem": "v011-arsenal",
+   "bytes": 120,
+   "sha256": "807856380805f829788e2f1e141aec82ef5101dca4d02e201b3c1246b05255aa",
+   "declares": [
+    "profiles11.pistol"
+   ]
+  },
+  {
+   "file": "046-v015-pistol.js",
+   "subsystem": "v015-pistol",
+   "bytes": 2987,
+   "sha256": "2da6e1e8d348c9470810fc07f658a252a5be2dac692167d9a3220f7e48913110",
+   "declares": [
+    "pistolParts15",
+    "pistolClips15",
+    "pistolPose15",
+    "pistolAnim15",
+    "pistolClock15",
+    "pistolBlend15",
+    "pistolBlendLeft15",
+    "initPistol15",
+    "grantPistol15",
+    "samplePistol15",
+    "drawPistol15",
+    "firePistol15"
+   ]
+  },
+  {
+   "file": "047-v016-reload.js",
+   "subsystem": "v016-reload",
+   "bytes": 1264,
+   "sha256": "427f22e7afa859221c3aa10584b106eaaa4044fc2731dab30f6e427ec43161c8",
+   "declares": [
+    "reloadPhase16",
+    "reloadElapsed16",
+    "reloadInserted16",
+    "ammoVisible16",
+    "shotSampleTime16",
+    "insertion16",
+    "clearReload16",
+    "beginShotReload16",
+    "stepShotReload16"
+   ]
+  },
+  {
+   "file": "048-v036-gamepad.js",
+   "subsystem": "v036-gamepad",
+   "bytes": 5031,
+   "sha256": "41cb5e67e98ac78c78d7578e39f3494a0f46713d6bbd9fe755e8f7e07a945fe9",
+   "declares": [
+    "padProfile36",
+    "padMap36",
+    "padDiagEl36",
+    "padCapture36",
+    "padCaptureBase36",
+    "padDiagNext36",
+    "savePad36",
+    "rawPads36",
+    "padRead36",
+    "updatePadDiag36",
+    "padSettings36"
+   ]
+  },
+  {
+   "file": "049-v024-gamepad.js",
+   "subsystem": "v024-gamepad",
+   "bytes": 3214,
+   "sha256": "549541f681ef29af9dc9e67665e73b987f5d7e07443321c1b87a264a04553140",
+   "declares": [
+    "pad24",
+    "clearPad24",
+    "axis24",
+    "pollPad24",
+    "setupPad24",
+    "padSettings24"
+   ]
+  },
+  {
+   "file": "050-v025-horde.js",
+   "subsystem": "v025-horde",
+   "bytes": 3651,
+   "sha256": "426bb454eae12591052ccdb6f704a3a5daff4e4a48bd1144abb33e3cd38395de",
+   "declares": [
+    "horde25",
+    "stopHorde25",
+    "hordeMenu25",
+    "startHorde25",
+    "spawnWave25",
+    "finishHorde25",
+    "updateHordeUI25",
+    "hordeFinished25",
+    "stepHorde25",
+    "setupHorde25"
+   ]
+  },
+  {
+   "file": "051-v026-fiend.js",
+   "subsystem": "v026-fiend",
+   "bytes": 95,
+   "sha256": "dfcf73a89324c26d76e178eb5ffe8ec4df03a139dea752d95384cc232ce39568",
+   "declares": [
+    "fiendGroups26"
+   ]
+  },
+  {
+   "file": "052-v028-horde.js",
+   "subsystem": "v028-horde",
+   "bytes": 56,
+   "sha256": "8103d3772ed7190a4c8299e93248646f1ff881be941a68d3d13484328eb24f77",
+   "declares": [
+    "fiendPool28"
+   ]
+  },
+  {
+   "file": "053-v026-fiend.js",
+   "subsystem": "v026-fiend",
+   "bytes": 2065,
+   "sha256": "11b59f8e669eef81ded5e955d2cc3913bcfa7d7b27189942da1d5ab6b1f88623",
+   "declares": [
+    "fiendSetup26",
+    "hordeVisual26"
+   ]
+  },
+  {
+   "file": "054-v029-navigation.js",
+   "subsystem": "v029-navigation",
+   "bytes": 238,
+   "sha256": "8b93043bf10043750427f214024a1dd2cab38ce9d2fe53135a5d70bc7c4e74af",
+   "declares": [
+    "navReset29"
+   ]
+  },
+  {
+   "file": "055-v031-navigation.js",
+   "subsystem": "v031-navigation",
+   "bytes": 651,
+   "sha256": "a41969f306f6c00b316a89b7a76ec0839f5830d0553e0e3b792aeff6918fa222",
+   "declares": [
+    "navIndex31"
+   ]
+  },
+  {
+   "file": "056-v029-navigation.js",
+   "subsystem": "v029-navigation",
+   "bytes": 745,
+   "sha256": "8ff74ce64c40dc402c2849833b99e0a841b33dc4332d8261a6bc86a45a21c6c5",
+   "declares": [
+    "navGround29"
+   ]
+  },
+  {
+   "file": "057-v032-navigation.js",
+   "subsystem": "v032-navigation",
+   "bytes": 993,
+   "sha256": "258479dba6af226150d4b477f8aad23d51d82a08dc5cb82ebc47398949a23226",
+   "declares": [
+    "navRayClear32"
+   ]
+  },
+  {
+   "file": "058-v029-navigation.js",
+   "subsystem": "v029-navigation",
+   "bytes": 279,
+   "sha256": "2541927b5478a86a045ef2272b12942ed4f6f11a2098e396e57a31a15c04be99",
+   "declares": [
+    "navSegment29"
+   ]
+  },
+  {
+   "file": "059-v032-navigation.js",
+   "subsystem": "v032-navigation",
+   "bytes": 1333,
+   "sha256": "f683138b200242eb8ec42a9cccac20b2e36e24ff04d0055f450e9cbc43d1299c",
+   "declares": [
+    "navRouteGrid32"
+   ]
+  },
+  {
+   "file": "060-v040-navigation.js",
+   "subsystem": "v040-navigation",
+   "bytes": 1564,
+   "sha256": "5180c7539cbb99ab8898ffc79cd60e2ec7b8e6b8f8b66cdfa7aaa6e16a1d4302",
+   "declares": [
+    "auroraGraph40",
+    "auroraRoute40"
+   ]
+  },
+  {
+   "file": "061-v029-navigation.js",
+   "subsystem": "v029-navigation",
+   "bytes": 427,
+   "sha256": "394e44ab40bea147e1aa7a6f4048389fc992caded6d404092dfe4b4cc27776ec",
+   "declares": [
+    "navRoute29",
+    "navGroundPos29"
+   ]
+  },
+  {
+   "file": "062-v038-ui.js",
+   "subsystem": "v038-ui",
+   "bytes": 4009,
+   "sha256": "1e7e7a8bc27206a9f33a219e057a8af0da6192112acd2d60c231fed02e2500b8",
+   "declares": [
+    "padArc38",
+    "padArcClear38",
+    "verticalPlan38",
+    "verticalAim38",
+    "updateFlight38",
+    "dropArc38",
+    "dropArcClear38",
+    "dropPlan38"
+   ]
+  },
+  {
+   "file": "063-v029-navigation.js",
+   "subsystem": "v029-navigation",
+   "bytes": 1051,
+   "sha256": "b8fc77b347857000b8d1e51da1f909ccc3167a0ea9e25fa9e0e883bee66aea3b",
+   "declares": [
+    "navAim29"
+   ]
+  },
+  {
+   "file": "064-v028-horde.js",
+   "subsystem": "v028-horde",
+   "bytes": 4718,
+   "sha256": "6aa6daef7ae2439738420b14c417c0aec50c6650dda1d97a4e5924cf11ec0ca8",
+   "declares": [
+    "fiendScale28",
+    "fiendAttackTime28",
+    "fiendImpact28",
+    "turn28",
+    "spawnWave28",
+    "stepFiends28",
+    "targetRay28"
+   ]
+  },
+  {
+   "file": "065-v027-arsenal.js",
+   "subsystem": "v027-arsenal",
+   "bytes": 978,
+   "sha256": "38e07696f184b3ad27ecbcd3a4b4f02c0a378d7d31d43f87babc74c581f39332",
+   "declares": [
+    "source27",
+    "sn27",
+    "pl27",
+    "rl27",
+    "newIds27",
+    "weaponOrder27"
+   ]
+  },
+  {
+   "file": "066-v081-drone.js",
+   "subsystem": "v081-drone",
+   "bytes": 38,
+   "sha256": "0068e3e118c11c37c27b3ba1f5f081b05c8ddcfb486e86669d527e687a6a19d2",
+   "declares": [
+    "dr81"
+   ]
+  },
+  {
+   "file": "067-v011-arsenal.js",
+   "subsystem": "v011-arsenal",
+   "bytes": 241,
+   "sha256": "e42282c30961a90a8a7dba552d3502e22caa1467109b8311fe63849ca222ba79",
+   "declares": [
+    "profiles11.drone"
+   ]
+  },
+  {
+   "file": "068-v027-arsenal.js",
+   "subsystem": "v027-arsenal",
+   "bytes": 527,
+   "sha256": "601f74cd1fc2f5d49c3e2fc4e1a42b96b240f4e658ebfafa0f6d4da447563b12",
+   "declares": [
+    "weaponGroups27",
+    "rockets27",
+    "rocketGroup27",
+    "aim27",
+    "plasmaRecovery27",
+    "reset27",
+    "grant27",
+    "toggleAim27"
+   ]
+  },
+  {
+   "file": "069-v041-patch.js",
+   "subsystem": "v041-patch",
+   "bytes": 1165,
+   "sha256": "7ebabd3400788ec4c9acf33a667122f934b7b4888779b41e315671cbacfdda9e",
+   "declares": [
+    "aimLayout41",
+    "placeAim41"
+   ]
+  },
+  {
+   "file": "070-v027-arsenal.js",
+   "subsystem": "v027-arsenal",
+   "bytes": 653,
+   "sha256": "643a59bd3d558ea3b74d9490894aff244435cfddd081eb61f8052939de00b3d6",
+   "declares": [
+    "updateHud27",
+    "reloadSound27",
+    "weaponMesh27"
+   ]
+  },
+  {
+   "file": "071-v084-camera.js",
+   "subsystem": "v084-camera",
+   "bytes": 577,
+   "sha256": "04930101da1b79bccc76eea742fe7b05e21ed8c029fe9f0eddf8a4b684d6e782",
+   "declares": [
+    "staticPlasma84"
+   ]
+  },
+  {
+   "file": "072-v027-arsenal.js",
+   "subsystem": "v027-arsenal",
+   "bytes": 1103,
+   "sha256": "42f87f9b830018d09b9b8f3187d7ccdf36cca11ec3454c1a2a7adb69d6036141",
+   "declares": [
+    "drawWeapon27"
+   ]
+  },
+  {
+   "file": "073-v072-sniper.js",
+   "subsystem": "v072-sniper",
+   "bytes": 2496,
+   "sha256": "4d87ec5ec1b447d0b2f8a9fadbd42c5ce42c7f9d380ed10a22eced031efa8507",
+   "declares": [
+    "sniper72",
+    "initSniper72",
+    "resetSniper72",
+    "sampleSniper72",
+    "drawSniper72"
+   ]
+  },
+  {
+   "file": "074-v073-sniper.js",
+   "subsystem": "v073-sniper",
+   "bytes": 1212,
+   "sha256": "ca813b8c2e50d6c4b0da45a8d7f1fa0c632fede3858c267be73ef7c917164fa0",
+   "declares": [
+    "sniperLab73",
+    "clearSniperLab73",
+    "sampleSniperLab73"
+   ]
+  },
+  {
+   "file": "075-v074-sniper.js",
+   "subsystem": "v074-sniper",
+   "bytes": 144,
+   "sha256": "5c36a493827e4bc56fd6b2a270ec8f3ef6e011bf0ba737af9f61b384ff30ff12",
+   "declares": [
+    "sniperCombatEnabled74",
+    "sniperCombatActive74"
+   ]
+  },
+  {
+   "file": "076-v075-sniper.js",
+   "subsystem": "v075-sniper",
+   "bytes": 53,
+   "sha256": "8cb2dc25c90c0a2482b114407d7d18126e2549c79afc74d891562d08311b36d2",
+   "declares": [
+    "sniperAim75"
+   ]
+  },
+  {
+   "file": "077-v074-sniper.js",
+   "subsystem": "v074-sniper",
+   "bytes": 474,
+   "sha256": "f5766b977f1d8fa4a050a9d239f9dad28c368a7127505c67efdf40b921d3fc31",
+   "declares": [
+    "resetSniperCombat74",
+    "sniperClip74"
+   ]
+  },
+  {
+   "file": "078-v075-sniper.js",
+   "subsystem": "v075-sniper",
+   "bytes": 228,
+   "sha256": "f83299db04645cd9c57574f966237d58475eceb1a75d1de77a1bcc710685a72b",
+   "declares": [
+    "sniperZoom75"
+   ]
+  },
+  {
+   "file": "079-v097-scope.js",
+   "subsystem": "v097-scope",
+   "bytes": 193,
+   "sha256": "f983d172f53b549adeebb6c016dbc97155fdd43a85e54b3f0dbdc1de65dd4655",
+   "declares": [
+    "scopeMagnification97",
+    "setScopeMagnification97"
+   ]
+  },
+  {
+   "file": "080-v075-sniper.js",
+   "subsystem": "v075-sniper",
+   "bytes": 335,
+   "sha256": "6c45894f265700b321f68b86f6bf4062a5e6ef3760562cc356dcee743023b5fa",
+   "declares": [
+    "sniperWorldFov75",
+    "sniperHide75"
+   ]
+  },
+  {
+   "file": "081-v074-sniper.js",
+   "subsystem": "v074-sniper",
+   "bytes": 2261,
+   "sha256": "c9bbc7d16422a8f44f81ab6a673c2d37447e230dcdd82d8fe9ee26f22e1cdf57",
+   "declares": [
+    "sampleSniperCombat74",
+    "toggleSniperCombat74",
+    "disableSniperCombat74"
+   ]
+  },
+  {
+   "file": "082-v076-rocket.js",
+   "subsystem": "v076-rocket",
+   "bytes": 1791,
+   "sha256": "e2d6ba4bc1e0338bd288935564146001cf6238b8f199daa2ba5c34c450a56a56",
+   "declares": [
+    "rocketLab76",
+    "clearRocketLab76",
+    "rocketPreview76",
+    "sampleRocketLab76",
+    "drawRocketLab76"
+   ]
+  },
+  {
+   "file": "083-v077-rocket.js",
+   "subsystem": "v077-rocket",
+   "bytes": 4249,
+   "sha256": "e974153a28cced458961c1ecef26179b7ab5ae7030fb978361c6838efd704ed3",
+   "declares": [
+    "rocket77",
+    "rocketCombatEnabled77",
+    "rocketLightEnabled77",
+    "rocketFired77",
+    "rocketEligible77",
+    "rocketClip77",
+    "rocketPreview77",
+    "rocketCombat77",
+    "rocketFireEvent77",
+    "resetRocket77",
+    "disableRocket77",
+    "toggleRocket77",
+    "toggleRocketLight77",
+    "initRocket77",
+    "sampleRocket77",
+    "withRocketLight77",
+    "drawRocket77"
+   ]
+  },
+  {
+   "file": "084-v078-plasma.js",
+   "subsystem": "v078-plasma",
+   "bytes": 2059,
+   "sha256": "277c9047fed06d3a625cd6af7dfb38d6f94561705b6f7b5053325d2645de9852",
+   "declares": [
+    "plasmaLab78",
+    "clearPlasma78",
+    "leavePlasma78",
+    "plasmaPreview78",
+    "samplePlasma78",
+    "drawPlasma78"
+   ]
+  },
+  {
+   "file": "085-v079-plasma.js",
+   "subsystem": "v079-plasma",
+   "bytes": 2607,
+   "sha256": "50ded2d02656b15590aa78e33a88a0a1c0db5d07e8371f6b57bc2126267de2e0",
+   "declares": [
+    "plasma79",
+    "plasmaCombatEnabled79",
+    "plasmaFired79",
+    "plasmaEligible79",
+    "plasmaCombat79",
+    "resetPlasma79",
+    "disablePlasma79",
+    "togglePlasma79",
+    "plasmaFireEvent79",
+    "initPlasma79",
+    "samplePlasma79",
+    "drawPlasma79"
+   ]
+  },
+  {
+   "file": "086-v080-drone.js",
+   "subsystem": "v080-drone",
+   "bytes": 2145,
+   "sha256": "79e522a1c59651b0b282a11560dd6e806c45adea662f20bfc2aa8b2b4dca0448",
+   "declares": [
+    "droneLab80",
+    "clearDrone80",
+    "leaveDrone80",
+    "dronePreview80",
+    "sampleDrone80",
+    "drawDrone80"
+   ]
+  },
+  {
+   "file": "087-v081-drone.js",
+   "subsystem": "v081-drone",
+   "bytes": 2881,
+   "sha256": "4f13b3ee4f796a91375dd9b728178f300cac378d55ecc61c2c8ea1ca84bbef50",
+   "declares": [
+    "drone81",
+    "droneFired81",
+    "droneLocal81",
+    "clearDroneCombat81",
+    "droneCombat81",
+    "initDrone81",
+    "sampleDroneCombat81",
+    "fireDrone81",
+    "droneFlash81"
+   ]
+  },
+  {
+   "file": "088-v027-arsenal.js",
+   "subsystem": "v027-arsenal",
+   "bytes": 3756,
+   "sha256": "21c7356860b6d3f09576c85086159657106e2e934aa78247c06cd93dbe79c3c2",
+   "declares": [
+    "damageTarget27",
+    "trace27",
+    "fire27",
+    "explode27",
+    "step27",
+    "drawRockets27",
+    "setup27"
+   ]
+  },
+  {
+   "file": "089-v017-menu.js",
+   "subsystem": "v017-menu",
+   "bytes": 4656,
+   "sha256": "129949e7b86e0446b94b7f53cfdbd31bb063219e5e6503852f8efccd29f28e95",
+   "declares": [
+    "menuActive17",
+    "menuSub17",
+    "practiceWeapon17",
+    "menuMaps17",
+    "openMenu17",
+    "startTraining17",
+    "panel17",
+    "menuButton17",
+    "selectMap17",
+    "arsenalMenu17",
+    "settingsMenu17"
+   ]
+  },
+  {
+   "file": "090-v038-ui.js",
+   "subsystem": "v038-ui",
+   "bytes": 38852,
+   "sha256": "ac430dff7f916b31a6578b5903e67d52ff7a68721dec1d582115edb78463291e",
+   "declares": [
+    "filters38",
+    "filter38",
+    "setFilter38",
+    "settingsTabs38",
+    "setupUI38"
+   ]
+  },
+  {
+   "file": "091-v017-menu.js",
+   "subsystem": "v017-menu",
+   "bytes": 738,
+   "sha256": "1c5e92f70d4eb3b83f4b8cf6e52936712c10bd679c6f17bf970ea3f77300a249",
+   "declares": [
+    "setupMenu17"
+   ]
+  },
+  {
+   "file": "092-v040-navigation.js",
+   "subsystem": "v040-navigation",
+   "bytes": 1814,
+   "sha256": "bd70b272dcf630fdf943b9d475f85af6246cd6821a53d35a5fb5818ea4d2ccc4",
+   "declares": [
+    "auroraPickups40",
+    "switchMap"
+   ]
+  },
+  {
+   "file": "093-v019-upgrade19.js",
+   "subsystem": "v019-upgrade19",
+   "bytes": 564,
+   "sha256": "556c6f35da244df0c2ab097613891927d77ed914f02523f0593aaca6edab94d1",
+   "declares": [
+    "portalBtn19",
+    "portalBtn19.textContent",
+    "portalBtn19.onclick",
+    "depthBtn19",
+    "depthBtn19.textContent",
+    "depthBtn19.onclick"
+   ]
+  },
+  {
+   "file": "094-v020-upgrade20.js",
+   "subsystem": "v020-upgrade20",
+   "bytes": 2499,
+   "sha256": "25361b0a0bdd8f50d0461d7ad66a9cb32e0cfe558136c3c868bbc4e844318e15",
+   "declares": [
+    "mapBtn20",
+    "mapBtn20.textContent",
+    "mapBtn20.onclick",
+    "propsBtn20",
+    "propsBtn20.textContent",
+    "propsBtn20.onclick",
+    "allDoors",
+    "allPickups",
+    "allCandidates",
+    "window.lab"
+   ]
+  },
+  {
+   "file": "095-v043-online.js",
+   "subsystem": "v043-online",
+   "bytes": 18489,
+   "sha256": "88b3f16b34c4a60e263f531623e4171b2228c47e5d73420c7c08ab6d0d02e04c",
+   "declares": [
+    "net43",
+    "netOther43",
+    "netApi43",
+    "netAuth43",
+    "netText43",
+    "netClose43",
+    "netMenu43",
+    "netRoom43",
+    "netEnter43",
+    "netValid43",
+    "netMatchValid43",
+    "netAccept43",
+    "netSignal43",
+    "netChannel43",
+    "netPeer43",
+    "netNegotiate43",
+    "netSpawn43",
+    "netStartGame43",
+    "netApplyHealth43",
+    "netLocal43",
+    "netHit43",
+    "netHostTick43",
+    "netPoll43",
+    "marine46Data",
+    "flash48Data",
+    "marine49Angle",
+    "marine49AudioParams",
+    "marine49ShotAudio",
+    "damage49Until",
+    "damage49Update",
+    "flash48Groups",
+    "flash48Observe",
+    "flash48Matrix",
+    "flash48Draw",
+    "marine46Groups",
+    "marine46Remote",
+    "marine46Scale",
+    "marine46Init",
+    "marine46Select",
+    "marine46Turn"
+   ]
+  },
+  {
+   "file": "096-v044-p2p.js",
+   "subsystem": "v044-p2p",
+   "bytes": 10438,
+   "sha256": "86dfb5e1f3a9cceae677804b8a9c0d01b4d01a8b896c2807925a304db2b6ed97",
+   "declares": [
+    "p44",
+    "p44Code",
+    "p44Id",
+    "p44NewCode",
+    "p44Load",
+    "p44Menu",
+    "p44Room",
+    "p44SetReady",
+    "p44Send",
+    "p44Close",
+    "p44Fail",
+    "p44StartHost",
+    "p44Start",
+    "p44Shot",
+    "p44Damage",
+    "p44Message",
+    "p44Tick",
+    "p44Attach",
+    "p44Enter"
+   ]
+  },
+  {
+   "file": "097-v068-p2p.js",
+   "subsystem": "v068-p2p",
+   "bytes": 385,
+   "sha256": "cf8da747543ccdb997dc194037087739e9aa4f45c71b60d43ea4b686841af47a",
+   "declares": [
+    "MAPS68",
+    "validMap68",
+    "mapName68",
+    "P47_VERSION",
+    "P47_PREFIX",
+    "P47_TOPIC",
+    "P47_BROKER"
+   ]
+  },
+  {
+   "file": "098-v047-p2p.js",
+   "subsystem": "v047-p2p",
+   "bytes": 5924,
+   "sha256": "da13d647080f8fa4800cff7f5312d0c29ff403137739184029f8bdadc8f5be41",
+   "declares": [
+    "p47",
+    "p47Id",
+    "p47Slot",
+    "p47Health",
+    "p47Host",
+    "p47Count",
+    "p47CleanName",
+    "p47LoadMQTT",
+    "p47StopBroker",
+    "p47Ad",
+    "p47Publish",
+    "p47ReadAd",
+    "p47List",
+    "p47Broker",
+    "p47Menu"
+   ]
+  },
+  {
+   "file": "099-v068-p2p.js",
+   "subsystem": "v068-p2p",
+   "bytes": 13844,
+   "sha256": "2795e7219038a88a41ddf5af514bc5caeaf4d8d5c36f865ad5b41e4e56d0f915",
+   "declares": [
+    "p47MapMenu68",
+    "p47Search",
+    "p47RoomStatus",
+    "p47Room",
+    "p47Send",
+    "p47Broadcast",
+    "p47SyncRoster",
+    "p47Drop",
+    "p47Close",
+    "p47Fail",
+    "p47Spawn",
+    "p47Start",
+    "p47StartHost",
+    "p47Slots",
+    "p47State",
+    "p47SetState",
+    "p47ApplyHealth",
+    "p47Damage",
+    "p47Shot",
+    "p47Snapshot",
+    "p47Message",
+    "p47Attach",
+    "p47Tick",
+    "p47Enter",
+    "p47Draw"
+   ]
+  },
+  {
+   "file": "100-v058-menu.js",
+   "subsystem": "v058-menu",
+   "bytes": 37,
+   "sha256": "4f3250da34966d15fb70d49b9b2128fd7fe1909bd8354c79dd20b41755c12102",
+   "declares": [
+    "MENU58"
+   ]
+  },
+  {
+   "file": "101-v093-campaign.js",
+   "subsystem": "v093-campaign",
+   "bytes": 1758,
+   "sha256": "cca04096e67ab47e32a82133a54fde902d4de5d6549554b0c25d71980f69f088",
+   "declares": [
+    "campaignData93",
+    "campaignReturn93",
+    "campaignNote93",
+    "playMenu93",
+    "campaignCollection93",
+    "campaignMissions93"
+   ]
+  },
+  {
+   "file": "102-v098-campaign.js",
+   "subsystem": "v098-campaign",
+   "bytes": 3453,
+   "sha256": "4c832ab3bed34ec2414820d010b867a58b8d77ed92e72837694dd422f8b5df7b",
+   "declares": [
+    "campaignGeometryData98",
+    "campaignGeometry98",
+    "campaignOpenGeometry98"
+   ]
+  },
+  {
+   "file": "103-v099-campaign.js",
+   "subsystem": "v099-campaign",
+   "bytes": 10441,
+   "sha256": "ee9ead5d583b2f1b0ef44c7417db4298dc5799b340c810f5c740a4745d872ab3",
+   "declares": [
+    "campaignData99",
+    "campaignOpenEvents99",
+    "campaignOpenMaterials99"
+   ]
+  },
+  {
+   "file": "104-v100-campaign.js",
+   "subsystem": "v100-campaign",
+   "bytes": 6332,
+   "sha256": "cb97fa76b6b773b514364e7137855a624d4942d111b7ae03ffaf520e854b73ee",
+   "declares": [
+    "campaignStrings100",
+    "createCff100",
+    "campaignOpenSimulation100"
+   ]
+  },
+  {
+   "file": "105-v101-campaign.js",
+   "subsystem": "v101-campaign",
+   "bytes": 6080,
+   "sha256": "ddeeade56cc977622ecf9695221310c8f00edafda2b5323278f9356856250908",
+   "declares": [
+    "campaignBindings101",
+    "bindCampaign101",
+    "campaignOpenBindings101"
+   ]
+  },
+  {
+   "file": "106-v102-campaign.js",
+   "subsystem": "v102-campaign",
+   "bytes": 5726,
+   "sha256": "623584d742e2803016bff5bde76bf43e978d1790dc48e021668ee04a276eeee2",
+   "declares": [
+    "campaignMechanisms102",
+    "mechanismSample102",
+    "mechanismDoor102",
+    "mechanismLift102",
+    "campaignOpenMechanisms102"
+   ]
+  },
+  {
+   "file": "107-v103-campaign.js",
+   "subsystem": "v103-campaign",
+   "bytes": 7834,
+   "sha256": "99747a87f65985a1c3f59824df9de2e4af33c59e9bedcedaf2ef66891334a11f",
+   "declares": [
+    "spatialTransform103",
+    "spatialParts103",
+    "spatialRay103",
+    "spatialHit103",
+    "spatialProbe103",
+    "campaignOpenSpatial103"
+   ]
+  },
+  {
+   "file": "108-v104-campaign.js",
+   "subsystem": "v104-campaign",
+   "bytes": 4137,
+   "sha256": "438329bba22d2b0d8d80ef76caf14a046a00fd483c1716c232c2e7667d1fb613",
+   "declares": [
+    "campaignMechanismMaterials104",
+    "exploreWorld104"
+   ]
+  },
+  {
+   "file": "109-v110-mechanism.js",
+   "subsystem": "v110-mechanism",
+   "bytes": 1634,
+   "sha256": "ccb6d4f1834a60f9c39fa7cdea7eb454583c59c2fdca57753d99277ac849c598",
+   "declares": [
+    "mechanismData110",
+    "doorDuration110",
+    "advanceDoors110",
+    "mechanismMesh110"
+   ]
+  },
+  {
+   "file": "110-v111-lifts.js",
+   "subsystem": "v111-lifts",
+   "bytes": 3226,
+   "sha256": "5379327ba28028314b13d0f4b42ec319d1393ced0abf14a3fae9fda161d756bf",
+   "declares": [
+    "liftWorld111"
+   ]
+  },
+  {
+   "file": "111-v108-campaign.js",
+   "subsystem": "v108-campaign",
+   "bytes": 7256,
+   "sha256": "48847963fea450982f3f57facd719702eab77607fd532a698f343315db76a1f1",
+   "declares": [
+    "campaignProjection108",
+    "campaignMeshes108",
+    "campaignVertex108",
+    "campaignFragment108",
+    "campaignRenderer108"
+   ]
+  },
+  {
+   "file": "112-v104-campaign.js",
+   "subsystem": "v104-campaign",
+   "bytes": 9606,
+   "sha256": "7967e559e0a8e62890c4029d7fd51edd849f99ad43d99da2c223868defa43991",
+   "declares": [
+    "campaignOpenExplore104",
+    "campaignOpenMechanismMaterials104"
+   ]
+  },
+  {
+   "file": "113-v105-campaign.js",
+   "subsystem": "v105-campaign",
+   "bytes": 3364,
+   "sha256": "646886fc226b64fa5b406c17e0ea13ee36fab233eeec33c10142af3103f50ef4",
+   "declares": [
+    "campaignBatch105",
+    "campaignSelected105",
+    "campaignProjection105",
+    "campaignAtlas105"
+   ]
+  },
+  {
+   "file": "114-v106-resources.js",
+   "subsystem": "v106-resources",
+   "bytes": 46,
+   "sha256": "f5248b9adf8ec648689e4f076ef1b02b8b019a9c067ea886d87cf8e3d6432ab7",
+   "declares": [
+    "resourceData106"
+   ]
+  },
+  {
+   "file": "115-v107-audio.js",
+   "subsystem": "v107-audio",
+   "bytes": 2418,
+   "sha256": "f4e4f44a5eb135a09f0c5109792b5babe646c22426d8682d3445bb85eac67a92",
+   "declares": [
+    "audioData107",
+    "audioPanel107"
+   ]
+  },
+  {
+   "file": "116-v106-resources.js",
+   "subsystem": "v106-resources",
+   "bytes": 4555,
+   "sha256": "7c08490e0680b62e21221a0816384d176b35a558b6e61959ed7705378f428fbb",
+   "declares": [
+    "resourceFilter106",
+    "resourceCatalog106"
+   ]
+  },
+  {
+   "file": "117-v112-characters.js",
+   "subsystem": "v112-characters",
+   "bytes": 4735,
+   "sha256": "84a207d8576341ee89b77539a98cf5cb5a8a7b150a8bc211712ab047e206c08a",
+   "declares": [
+    "characterData112",
+    "characterPose112",
+    "characterOpen112"
+   ]
+  },
+  {
+   "file": "118-v093-campaign.js",
+   "subsystem": "v093-campaign",
+   "bytes": 3318,
+   "sha256": "900d8d72c10f64e67f8066d27dcf7fab2cd891810eb46bd994c39fb8ab4f26d7",
+   "declares": [
+    "campaignMission93",
+    "setupCampaign93"
+   ]
+  },
+  {
+   "file": "119-v058-menu.js",
+   "subsystem": "v058-menu",
+   "bytes": 5989,
+   "sha256": "bd575f33914b5895f4018fc6c01b2cf331b317cae4cc8bd6759043a82414310d",
+   "declares": [
+    "setupMenu58"
+   ]
+  },
+  {
+   "file": "120-v094-menu.js",
+   "subsystem": "v094-menu",
+   "bytes": 2411,
+   "sha256": "c9df449eae5d92765d5f0aeebab371390ebe094ddc45f210b1ff6a3ac56e966e",
+   "declares": [
+    "setupMenu94"
+   ]
+  },
+  {
+   "file": "121-v095-patch.js",
+   "subsystem": "v095-patch",
+   "bytes": 811,
+   "sha256": "08478548a7b800f6c81f81dfe2a61e7f393c9a6987ea0744565ed19a1085c99f",
+   "declares": [
+    "setupMenu95"
+   ]
+  },
+  {
+   "file": "122-v096-menu.js",
+   "subsystem": "v096-menu",
+   "bytes": 3019,
+   "sha256": "bdd5e073465a4b75dc3ad835a2a766bb117128eaaa88eb677ea5bc9ff5824f95",
+   "declares": [
+    "MENU_ANIM96",
+    "MENU_POSTER96",
+    "setupMenu96"
+   ]
+  }
+ ]
+}

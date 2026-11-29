@@ -1,0 +1,458 @@
+{
+ "schema": "nova-status-matrix/1",
+ "updated": "2026-11-29",
+ "levels": [
+  "extracted",
+  "decoded",
+  "interpreted",
+  "integrated",
+  "verified"
+ ],
+ "legend": {
+  "yes": "completo",
+  "partial": "parcial",
+  "no": "no",
+  "n/a": "no aplica"
+ },
+ "entries": [
+  {
+   "id": "ipa.inventory",
+   "system": "Contenedores",
+   "resource": "19 .pack, 3.540 archivos",
+   "owner": "hilo 5",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "n/a",
+   "verified": "yes",
+   "evidence": "tools/pipeline/stages/ipa-inventory.mjs; npm run test:local (recuentos = STATUS.md)",
+   "refs": [
+    "docs/INTEGRATION.md"
+   ]
+  },
+  {
+   "id": "bin.encryption",
+   "system": "Contenedores",
+   "resource": "cifrado de .bin (consts.bin, etc.)",
+   "owner": "hilo 4 / hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "yes",
+   "evidence": "LCG del ejecutable (0x1c884c); 50/50 pares con colas; tabla empírica = LCG; herramienta en PR #4",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "bdae.container",
+   "system": "BDAE",
+   "resource": "1.271 .bdae (BRES, reubicaciones)",
+   "owner": "hilo 1 / hilo 4",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "yes",
+   "evidence": "recover50 + tabla de punteros autoritativa (loader 0x2c19ac); 6.829/6.898 partes triangulares",
+   "refs": [
+    "reverse-engineering/recover50.py",
+    "docs/BDAE-SKELETON.md (PR #2)"
+   ]
+  },
+  {
+   "id": "bdae.scenegraph",
+   "system": "BDAE",
+   "resource": "grafo de escena (nodos, TRS, jerarquía, instancias)",
+   "owner": "hilo 1",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "no",
+   "verified": "yes",
+   "evidence": "poses horneadas + ejecutable; solo en engine/bdae (PR #2), no en el motor HTML",
+   "refs": [
+    "docs/BDAE-SKELETON.md (PR #2)"
+   ]
+  },
+  {
+   "id": "bdae.meshes",
+   "system": "BDAE",
+   "resource": "mallas de personajes",
+   "owner": "hilo 1",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "no",
+   "verified": "partial",
+   "evidence": "posiciones e índices verificados; atributos no posicionales sin semántica",
+   "refs": []
+  },
+  {
+   "id": "bdae.skins",
+   "system": "BDAE",
+   "resource": "pieles (bind shape, inverse bind, pesos)",
+   "owner": "hilo 1",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "no",
+   "verified": "yes",
+   "evidence": "LBS a 0,0015 u contra 4 poses horneadas del marine",
+   "refs": []
+  },
+  {
+   "id": "anim.convention",
+   "system": "Animación",
+   "resource": "convención cuaternión/matrices",
+   "owner": "hilo 1 / hilo 4",
+   "extracted": "n/a",
+   "decoded": "n/a",
+   "interpreted": "yes",
+   "integrated": "yes",
+   "verified": "yes",
+   "evidence": "skin56TRS (conjugado) = getRelativeTransformation 0x28b750; M = T·R·S",
+   "refs": [
+    "docs/AUDIT-v0.112.md"
+   ]
+  },
+  {
+   "id": "anim.tracks",
+   "system": "Animación",
+   "resource": "pistas canales 1-5, 9-13 (2.582 pistas, 975 clips)",
+   "owner": "hilo 1",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "yes",
+   "evidence": "57.246 muestras fiend82Key sanas (hilo 5); escalares por eje: adaptador toFullWidthTracks (PR #2), no integrado en el motor",
+   "refs": [
+    "docs/AUDIT-v0.112.md §2"
+   ]
+  },
+  {
+   "id": "anim.channels678",
+   "system": "Animación",
+   "resource": "canales 6/7/8 (4 pistas)",
+   "owner": "hilo 4",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "n/a",
+   "verified": "yes",
+   "evidence": "la factoría devuelve NULL (switch 0x292ae4): el juego no los reproduce",
+   "refs": []
+  },
+  {
+   "id": "anim.morph_uv",
+   "system": "Animación",
+   "resource": "canal 14 morph (30) y 257/258/261 UV (300)",
+   "owner": "hilo 1 / hilo 2",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "no",
+   "verified": "no",
+   "evidence": "semántica por clase del ejecutable (CWeight, CTextureTransform); sin aplicar",
+   "refs": []
+  },
+  {
+   "id": "anim.interpolation",
+   "system": "Animación",
+   "resource": "interpolación y muestreo",
+   "owner": "hilo 4 / hilo 1",
+   "extracted": "n/a",
+   "decoded": "n/a",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "partial",
+   "evidence": "juego: SLERP Irrlicht, ms enteros truncados; motor v0.112: nlerp (pendiente PR aparte)",
+   "refs": []
+  },
+  {
+   "id": "anim.clips",
+   "system": "Animación",
+   "resource": "clips (intervalos ms)",
+   "owner": "hilo 1",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "no",
+   "verified": "partial",
+   "evidence": "ticksPerSecond=1000 (CTimelineController); final_boss_anims sin clips",
+   "refs": []
+  },
+  {
+   "id": "enemies.deformation",
+   "system": "Enemigos",
+   "resource": "IMP, Heavy Daemon, Red Daemon, Spider Boss",
+   "owner": "hilo 1",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "no",
+   "verified": "partial",
+   "evidence": "causa: pistas escalares no aplicadas; corregido en decodificador; IMP verificado (0,0 u)",
+   "refs": []
+  },
+  {
+   "id": "enemies.final_boss",
+   "system": "Enemigos",
+   "resource": "jefe final (34 piezas rígidas)",
+   "owner": "hilo 1",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "no",
+   "verified": "partial",
+   "evidence": "colocación en reposo verificada; animación sin clips",
+   "refs": []
+  },
+  {
+   "id": "skinning.runtime",
+   "system": "Animación",
+   "resource": "skinning CPU",
+   "owner": "hilo 4 / hilo 5",
+   "extracted": "n/a",
+   "decoded": "n/a",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "partial",
+   "evidence": "juego divide por la suma de pesos (0x2c06ec); skin56Pose lanza error (pendiente PR aparte)",
+   "refs": []
+  },
+  {
+   "id": "events.cff",
+   "system": "Eventos",
+   "resource": "967 .cff",
+   "owner": "hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "partial",
+   "verified": "partial",
+   "evidence": "967/967; reloj y condiciones = hipótesis; runtime JS + NAP; recuentos = v0.105",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "ai.archetypes",
+   "system": "IA",
+   "resource": "constantes de IA (354 parámetros)",
+   "owner": "hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "no",
+   "verified": "partial",
+   "evidence": "asignación lista↔enemigo por prefijo; XML válido; 9 assets ai NAP",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "levels.entities",
+   "system": "Mapas",
+   "resource": "21 .lvl (59 tipos de registro, 27 visuales estáticos)",
+   "owner": "hilo 2 / hilo 4",
+   "extracted": "yes",
+   "decoded": "partial",
+   "interpreted": "partial",
+   "integrated": "partial",
+   "verified": "partial",
+   "evidence": "19/21 decodificados (level_mp y untitled sin soporte); constructores parciales 0x7b5bc; PR #5 docs/MAPS-MATERIALS.md; hilo 3: grafo de enlaces medido por campo (PR #4)",
+   "refs": [
+    "docs/MAPS-MATERIALS.md (PR #5)",
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "maps.geometry",
+   "system": "Mapas",
+   "resource": "13 escenarios de campaña",
+   "owner": "hilo 2",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "partial",
+   "verified": "partial",
+   "evidence": "STATUS.md: reconstrucción geométrica; huecos, transparencias e iluminación pendientes",
+   "refs": [
+    "docs/STATUS.md"
+   ]
+  },
+  {
+   "id": "maps.collision",
+   "system": "Mapas",
+   "resource": "21 .col",
+   "owner": "hilo 2",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "yes",
+   "evidence": "21/21: unión de <sector>_col.bdae colocados por el LVL; 98–100 % de vértices exactos con cuaternión conjugado (PR #5)",
+   "refs": []
+  },
+  {
+   "id": "textures",
+   "system": "Materiales",
+   "resource": "523 .tga + BTEX (PVRTC2/4, RGBA4444)",
+   "owner": "hilo 2",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "partial",
+   "verified": "partial",
+   "evidence": "PVRTC JS = referencia C en 448/448 (PR #5); materiales: blend hecho, additive hipótesis",
+   "refs": []
+  },
+  {
+   "id": "audio",
+   "system": "Audio",
+   "resource": "447 .wav",
+   "owner": "hilo 2 / hilo 3",
+   "extracted": "yes",
+   "decoded": "partial",
+   "interpreted": "partial",
+   "integrated": "partial",
+   "verified": "partial",
+   "evidence": "430 completos, 17 con discrepancias; no vinculados al combate; hilo 3: sonidos/voces vinculados por nombre a perfiles (existencia verificada)",
+   "refs": [
+    "docs/STATUS.md"
+   ]
+  },
+  {
+   "id": "sprites",
+   "system": "Interfaz",
+   "resource": "46 .bsprite, 66 .off",
+   "owner": "sin asignar",
+   "extracted": "yes",
+   "decoded": "no",
+   "interpreted": "no",
+   "integrated": "no",
+   "verified": "no",
+   "evidence": "solo inventariados",
+   "refs": []
+  },
+  {
+   "id": "missions.order",
+   "system": "Campaña",
+   "resource": "12 misiones + tutorial",
+   "owner": "hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "yes",
+   "evidence": "tabla del ejecutable vmaddr 0x3fb5bc: jr_tutorial_old, level_01, level_02, jr_Level_01_part1, jr_Level_01_part2, bk_level_01, bk_level_02, jr_level_02, RF_level_01, mc_level_01, mc_level_02, mc_level_03, mc_level_boss (STR_FPS_LEVEL_01..12); campaign.json; 0/12 jugables en el motor",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "engine.modules",
+   "system": "Motor",
+   "resource": "HTML v0.112 → 123 módulos (engine/legacy)",
+   "owner": "hilo 5",
+   "extracted": "yes",
+   "decoded": "n/a",
+   "interpreted": "yes",
+   "integrated": "yes",
+   "verified": "yes",
+   "evidence": "reconstrucción idéntica byte a byte (SHA eb357459…) + regresión Chromium igual a la referencia",
+   "refs": [
+    "docs/MONOLITH-SPLIT.md"
+   ]
+  },
+  {
+   "id": "engine.anniversary",
+   "system": "Motor",
+   "resource": "menú Anniversary, wallpaper, HUD, zoom 8–16×, práctica, Horda, P2P, campañas",
+   "owner": "hilo 5",
+   "extracted": "n/a",
+   "decoded": "n/a",
+   "interpreted": "n/a",
+   "integrated": "yes",
+   "verified": "partial",
+   "evidence": "tools/qa/browser-regression.mjs (sin errores, igual a la referencia); Android y P2P físico pendientes",
+   "refs": []
+  },
+  {
+   "id": "bdae.static",
+   "system": "Mapas",
+   "resource": "BDAE estático: efectos, materiales, entradas de vértice, instancias",
+   "owner": "hilo 2",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "no",
+   "verified": "partial",
+   "evidence": "1271/1271 archivos; API engine/formats/level-assembly.js buildBatches() (PR #5), sin integrar en el render de campaña",
+   "refs": [
+    "docs/MAPS-MATERIALS.md (PR #5)"
+   ]
+  },
+  {
+   "id": "maps.lightmaps",
+   "system": "Materiales",
+   "resource": "lightmaps (ranura ambient, CHANNEL2→uv1, 396 efectos)",
+   "owner": "hilo 2 / hilo 4",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "partial",
+   "verified": "no",
+   "evidence": "integrados solo como clasificación; escala ×1/×2 y combinadores pendientes del ejecutable",
+   "refs": []
+  },
+  {
+   "id": "waves",
+   "system": "Horda/Oleadas",
+   "resource": "oleadas (gestor → entrada → portal → enemigos)",
+   "owner": "hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "yes",
+   "evidence": "grafo; 364/365 entradas resueltas (PR #4)",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "levels.dependencies",
+   "system": "Campaña",
+   "resource": "dependencias de recursos por nivel",
+   "owner": "hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "partial",
+   "evidence": "levels.json; solo faltan 4 recursos en el IPA (PR #4)",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "weapons.config",
+   "system": "Armas",
+   "resource": "configuración de 7 armas",
+   "owner": "hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "partial",
+   "verified": "no",
+   "evidence": "nombres de parámetros; weapons.json (PR #4); sin verificar contra el juego",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  }
+ ]
+}

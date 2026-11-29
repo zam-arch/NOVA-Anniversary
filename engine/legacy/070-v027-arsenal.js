@@ -1,0 +1,4 @@
+
+function updateHud27(){let shown=active11==='sniper'&&arenaActive&&mode===1&&!menuActive17; $('aim27').hidden=!shown;if(shown)placeAim41();$('aim27').setAttribute('aria-label',aim27?'Salir de la mira':'Activar mira del francotirador');$('aim27').setAttribute('aria-pressed',String(aim27));if(active11==='plasma')$('ammo').textContent=Math.floor(clip)+' / '+cap;updateScope88();}
+function reloadSound27(){return source27[active11]?.sounds.sfx_reload||'sfx_reload';}
+function weaponMesh27(id){if(!weaponGroups27[id]){if(id==='plasma')weaponGroups27[id]=staticPlasma84();else weaponGroups27[id]=modelGroups(source27[id].model);}return weaponGroups27[id];}

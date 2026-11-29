@@ -1,0 +1,3 @@
+
+function resetSniperCombat74(disable=false){sniperCombatActive74=false;sniperAim75={zoom:0,progress:0,reload:'',end:0};if(disable)sniperCombatEnabled74=false;if(sniper72){sniper72.name='';sniper72.clock=0;sniper72.left=0;}}
+function sniperClip74(name){let c=sniperLab73.cache.get(name);if(!c){const src=source27.sniper.lab73.clips[name];c={frames:src.frames,duration:src.duration,data:new Float32Array(bytes(src.positions).buffer)};sniperLab73.cache.set(name,c);}return c;}

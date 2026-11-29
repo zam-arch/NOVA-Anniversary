@@ -1,0 +1,2 @@
+
+function navSegment29(a,b){let d=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(1,Math.ceil(d/.10)),y=a[1];for(let i=1;i<=n;i++){let f=i/n,next=navGround29(a[0]+(b[0]-a[0])*f,a[2]+(b[2]-a[2])*f,y);if(next===null)return false;y=next;}return Math.abs(y-b[1])<.35&&navRayClear32(a,b);}

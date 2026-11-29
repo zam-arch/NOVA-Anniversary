@@ -1,0 +1,16 @@
+
+
+/* v0.111: experimental lift traversal; source endpoints, provisional 500 units/s. */
+function liftWorld111(world,bindings,mechanisms){
+ const by=new Map(bindings.entities.map(e=>[e.id,e]));const staticFloor=world.floor,staticClear=world.clear;
+ const lifts=mechanisms.lifts.map(l=>{const e={...by.get(l.id),...l},model=mechanisms.models[e.model],base=spatialParts103(e,model,0),tri=[];for(const a of base)for(let i=0;i<a.indices.length;i+=3){const t=a.indices.slice(i,i+3).map(k=>a.vertices[k]);tri.push({t,lo:[0,1,2].map(k=>Math.min(...t.map(v=>v[k]))),hi:[0,1,2].map(k=>Math.max(...t.map(v=>v[k])))});}return {e,model,base,tri,deck:tri.filter(a=>a.lo[2]>=e.position[2]-30&&a.hi[2]<=e.position[2]+50&&a.hi[2]-a.lo[2]<1),phase:0,goal:0,offset:0,parts:base};});
+ function deckHeight(l,x,y){let z=null;for(const a of l.deck){if(x<a.lo[0]||x>a.hi[0]||y<a.lo[1]||y>a.hi[1])continue;const d=spatialRay103([x,y,l.e.position[2]+100],[0,0,-1],...a.t);if(Number.isFinite(d)){const h=l.e.position[2]+100-d+l.offset;if(z===null||h>z)z=h;}}return z;}
+ function floor(x,y,z,up=35,down=100){let h=staticFloor(x,y,z,up,down);for(const l of lifts){const a=deckHeight(l,x,y);if(a!==null&&a>=z-down&&a<=z+up&&(h===null||a>h))h=a;}return h;}
+ function liftClear(p){if(!staticClear(p))return false;for(const l of lifts){const [x,y,z]=[p[0],p[1],p[2]-l.offset];if(Math.hypot(x-l.e.position[0],y-l.e.position[1])>1000)continue;for(const a of l.tri){if(x+32<a.lo[0]||x-32>a.hi[0]||y+32<a.lo[1]||y-32>a.hi[1]||z+170<a.lo[2]||z+2>a.hi[2])continue;for(const h of [34,60,86,112,136])if(world.dist2([x,y,z+h],...a.t)<1024-1e-4)return false;}}return true;}
+ function supported(l,p){const z=deckHeight(l,p[0],p[1]);return z!==null&&Math.abs(z-p[2])<3;}
+ function set(l,phase){l.phase=phase;l.offset=(l.e.points[1][2]-l.e.points[0][2])*phase;l.parts=l.base.map(a=>({indices:a.indices,vertices:a.vertices.map(v=>[v[0],v[1],v[2]+l.offset])}));}
+ function advance(p,dt){let changed=false,blocked=[],rider=null;if(!Number.isFinite(dt)||dt<=0)return {p,changed,blocked,rider};for(const l of lifts){if(l.phase===l.goal)continue;const delta=Math.min(Math.abs(l.goal-l.phase),Math.min(dt,.05)*500/l.e.distance),target=l.phase+Math.sign(l.goal-l.phase)*delta,n=Math.max(1,Math.ceil(delta*l.e.distance/8)),start=l.phase;for(let i=1;i<=n;i++){const prev=l.phase,off=l.offset,ride=supported(l,p);const phase=i===n&&Math.abs(target-l.goal)<1e-9?l.goal:start+(target-start)*i/n;set(l,phase);const q=ride?[p[0],p[1],p[2]+l.offset-off]:p;if(!liftClear(q)){set(l,prev);l.goal=prev;blocked.push(l.e.id);break;}p=q;changed=true;if(ride)rider=l.e.id;}}return {p,changed,blocked,rider};}
+ function step(p,dx,dy){if(![...p,dx,dy].every(Number.isFinite))return p.slice();const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/12));if(n>1000)return p.slice();let out=p.slice();for(let i=0;i<n;i++){const x=out[0]+dx/n,y=out[1]+dy/n,z=floor(x,y,out[2]);if(z===null||!liftClear([x,y,z]))break;out=[x,y,z];}return out;}
+ function inspect(l){const [x,y]=l.e.position,z=deckHeight(l,x,y);if(z===null)return null;const p=[x,y,z];return liftClear(p)?p:null;}
+ Object.assign(world,{lifts,floor,clear:liftClear,step,deckHeight,supported,advanceLifts:advance,inspectLift:inspect});return world;
+}

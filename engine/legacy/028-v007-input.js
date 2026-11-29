@@ -1,0 +1,4 @@
+
+
+function updateLaunch07(dt){padCooldown07=Math.max(0,padCooldown07-dt);if(launch07){let a=launch07;a.t=Math.min(1,a.t+dt/a.duration);let t=a.t;pos=a.from.map((v,i)=>v+(a.to[i]-v)*t);pos[1]+=Math.sin(Math.PI*t)*3.2;if(t>=1){pos=a.to.slice();launch07=null;padCooldown07=1.5;resetMotion();}return true;}if(mode===1&&!padCooldown07&&!airborne08&&jumpOffset<.3){for(let e of jumpPads)if((padFix21?padContact21(e,pos[0],pos[2],pos[1]-eyeHeight):Math.hypot(pos[0]-e.p[0],pos[2]-e.p[2])<1.15&&Math.abs(groundY-e.p[1])<1)){if(launchPad07(e))return true;}}return false;}
+function drawPads07(m,w,h){for(let e of jumpPads)for(let g of e.groups.length?e.groups:[markerModel])drawExtra(g,matmul(m,e.matrix),w,h);}

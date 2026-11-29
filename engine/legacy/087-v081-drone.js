@@ -1,0 +1,15 @@
+
+
+// Independent local practice weapon. The source defines weapon and effect parameters;
+// the existing rocket simulation is only a temporary projectile proxy, not recovered drone AI.
+let drone81=null,droneFired81=false;
+function droneLocal81(){return !net43.active&&!horde25.active;}
+function clearDroneCombat81(){droneFired81=false;if(drone81){drone81.name='';drone81.clock=0;drone81.active=false;drone81.blend=null;drone81.left=0;}}
+function droneCombat81(){return active11==='drone'&&rigEnabled&&droneLocal81()&&animPreview==='auto';}
+function initDrone81(){if(drone81)return drone81;const bank=source27.drone.lab80;let offset=0;return drone81={parts:bank.partNames.map(name=>{const p=source27.drone.model.parts.find(x=>x.name===name),r={name,offset,list:modelGroups({parts:[p]})};offset+=p.count;return r;}),pose:new Float32Array(bank.vertices*3),cache:new Map(),name:'',clock:0,active:false,blend:null,left:0};}
+function sampleDroneCombat81(dt){if(!droneCombat81()){clearDroneCombat81();return false;}const q=initDrone81();dt=Math.max(0,Number.isFinite(dt)?dt:0);if($('debugPanel').classList.contains('open'))dt=0;if(shotDelay<=0||reloadLeft>0)droneFired81=false;const name=reloadLeft>0?'reload':droneFired81?'fire':moveSpeed>.25?'walk':'idle';let c=q.cache.get(name);if(!c){const src=source27.drone.lab80.clips[name];c={...src,data:new Float32Array(bytes(src.positions).buffer)};q.cache.set(name,c);}if(q.name!==name){q.blend=q.active?q.pose.slice():null;q.left=q.blend?.045:0;q.clock=0;q.name=name;}else q.clock+=dt*(name==='walk'?walkRate71(moveSpeed,sprinting68):1);q.active=true;
+ const phase=name==='reload'?clamp(1-reloadLeft/Math.max(.001,reloadDuration),0,1):name==='fire'?clamp(1-shotDelay/source27.drone.lab80.clips.fire.duration,0,1):(q.clock%c.duration)/c.duration;
+ const f=phase*(c.frames-1),i=Math.floor(f),j=Math.min(c.frames-1,i+1),k=f-i,n=q.pose.length,b=q.blend?clamp(q.left/.045,0,1):0;
+ for(let x=0;x<n;x++){let v=c.data[i*n+x]*(1-k)+c.data[j*n+x]*k;q.pose[x]=b?q.blend[x]*b+v*(1-b):v;}q.left=Math.max(0,q.left-dt);if(!q.left)q.blend=null;animName='EXP 81 · drone · '+name;fireAnim=Math.max(0,fireAnim-dt);return true;}
+function fireDrone81(){if(!droneLocal81()||blockedInput()||menuActive17||hudEdit10||!arenaActive||mode!==1||reloadLeft||shotDelay>0)return false;if(clip<1){startReload();return false;}clip--;shots++;recoil=.12;fireAnim=.16;flash=0;shotDelay=source27.drone.lab80.clips.fire.duration;droneFired81=droneCombat81();playSound(source27.drone.sounds.sfx_fire);muzzle13=null;pendingFx13={drone81:true};rockets27.push({p:pos.slice(),d:direction(),remaining:+source27.drone.parameters.ROCKET_LAUNCHER_MAX_RANGE*.01,boost:damage09>0?2:1,drone81:true});return true;}
+function droneFlash81(age,h){const e=source27.drone.effect81,t=clamp(age/(+e.MinLifeTime/1000),0,1);return {size:h*.12*(1-t*(1- +e.TargetWidth/ +e.ParticleWidth)),alpha:1-t};}

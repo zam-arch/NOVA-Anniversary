@@ -1,0 +1,11 @@
+
+function fiendSetup26(){if(fiendGroups26)return;fiendGroups26={};for(const [name,clip] of Object.entries(ASSETS.recovery26.animation.clips)){let b=bytes(clip.positions);fiendGroups26[name]={clip,dv:new DataView(b.buffer,b.byteOffset,b.byteLength)};}}
+function hordeVisual26(t){if(!horde25.active||!ASSETS.recovery26)return [{g:targetModel,matrix:matmul(translation(...t.p),rotateY(t.angle))}];fiendSetup26();let slot=targets.indexOf(t);if(slot<0)slot=0;let state=fiendPool28[slot];if(!state)state=fiendPool28[slot]={groups:modelGroups(ASSETS.recovery26.model),last:''};let name=t.attack>0?'attack_melee':t.moving?'run':'idle_stand',a=fiendGroups26[name],phase=name==='attack_melee'?Math.min(1,Math.max(0,1-(t.attack-(horde25.acc||0))/fiendAttackTime28)):(((t.animClock||0)+(horde25.acc||0))%a.clip.duration)/a.clip.duration,frame=phase*(a.clip.frames-1),lo=Math.floor(frame),hi=Math.min(a.clip.frames-1,lo+1),f=frame-lo;
+ // Reuse GPU buffers, but never reuse a previous enemy's pose history.
+ let clock=(t.animClock||0)+(horde25.acc||0);
+ if(state.owner!==t){state.owner=t;state.clipName=name;state.blend=null;state.last='';}
+ else if(state.clipName!==name){state.clipName=name;state.blend={start:clock,from:state.groups.map(g=>g.v.slice())};}
+ let mix=state.blend?Math.min(1,Math.max(0,(clock-state.blend.start)/.14)):1;
+ if(mix>=1)state.blend=null;
+ let key=name+':'+frame.toFixed(3)+':'+mix.toFixed(3);if(key!==state.last){let n=ASSETS.recovery26.animation.vertices;for(let gi=0;gi<state.groups.length;gi++){let g=state.groups[gi];for(let i=0;i<g.v.length/9;i++){let k=(lo*n+i)*12,j=(hi*n+i)*12;for(let [axis,off,sign] of [[0,0,1],[1,8,1],[2,4,-1]]){let v=a.dv.getFloat32(k+off,true),w=a.dv.getFloat32(j+off,true);let idx=i*9+axis,next=(v+(w-v)*f)*fiendScale28*sign;g.v[idx]=state.blend?state.blend.from[gi][idx]*(1-mix)+next*mix:next;}}if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,g.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,g.v);}}state.last=key;}
+ return state.groups.map(g=>({g,matrix:matmul(translation(t.p[0],t.p[1]-eyeHeight,t.p[2]),rotateY(Math.PI-t.angle))}));}

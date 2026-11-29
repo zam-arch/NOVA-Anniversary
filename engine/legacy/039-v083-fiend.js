@@ -1,0 +1,2 @@
+
+const poseDefaults83={rifle:{x:.25,y:-.27,d:.80,f:43,yaw:.22,pitch:.20},shotgun:{x:.25,y:-.27,d:.80,f:43,yaw:.22,pitch:.20},pistol:{x:.15,y:-.23,d:.78,f:47,yaw:.06,pitch:.00},sniper:{x:.12,y:-.06,d:.66,f:49,yaw:.03,pitch:0},plasma:{x:.24,y:-.38,d:.96,f:49,yaw:.16,pitch:.02},rocket:{x:.12,y:-.08,d:.72,f:49,yaw:.06,pitch:0},drone:{x:.12,y:-.08,d:.72,f:49,yaw:.06,pitch:0}};

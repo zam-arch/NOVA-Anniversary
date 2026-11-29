@@ -6,7 +6,7 @@
 //   rebuild:  node tools/migration/split-monolith.mjs rebuild <local/monolith/v0.112> <out.html>
 //   coverage: node tools/migration/split-monolith.mjs coverage <local/monolith/v0.112> [engine dir]
 // `split` always rebuilds in memory and aborts unless the SHA-256 matches byte for byte.
-import {readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync} from 'node:fs';
+import {readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync} from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
@@ -128,6 +128,7 @@ export function rebuildHtml({skeleton, scripts, data}) {
 
 function writeSplit(res, dir, srcSha) {
   assertLocalPath(dir);
+  for (const sub of ['scripts', 'data']) { const d = path.join(dir, sub); if (existsSync(d)) for (const f of readdirSync(d)) if (/^(data-\d+|script-\d+|style-\d+)\./.test(f)) rmSync(path.join(d, f)); }
   mkdirSync(path.join(dir, 'scripts'), {recursive: true}); mkdirSync(path.join(dir, 'data'), {recursive: true});
   writeFileSync(path.join(dir, 'skeleton.html'), res.skeleton);
   for (const s of res.scripts) writeFileSync(path.join(dir, 'scripts', `${s.type}-${s.index}.${s.type === 'script' ? 'js' : 'css'}`), s.code);

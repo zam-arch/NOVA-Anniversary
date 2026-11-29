@@ -1,0 +1,2 @@
+
+function scopeSensitivity91(){if(active11!=='sniper'||!arenaActive||mode!==1||menuActive17||animPreview!=='auto'||sniperLab73.active)return 1;const f=worldFov*Math.PI/360,z=sniperWorldFov75()*Math.PI/360;return Math.max(.0625,Math.min(1,Math.tan(z)/Math.tan(f)));}

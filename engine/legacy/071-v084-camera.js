@@ -1,0 +1,2 @@
+
+function staticPlasma84(){const src=source27.plasma,bank=src.lab78,pose=new Float32Array(bytes(bank.clips.idle.positions).buffer);let offset=0,out=[];for(const name of bank.partNames){const part=src.model.parts.find(p=>p.name===name),list=modelGroups({parts:[part]}),seen=new Set();for(const g of list){if(!seen.has(g.v)){seen.add(g.v);for(let i=0;i<part.count;i++)g.v.set(pose.subarray((offset+i)*3,(offset+i)*3+3),i*9);}if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,g.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,g.v);}g.center=groupCenter(g);out.push(g);}offset+=part.count;}return out;}

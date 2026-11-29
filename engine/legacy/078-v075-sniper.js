@@ -1,0 +1,2 @@
+
+function sniperZoom75(){if(sniperCombatActive74)return sniperAim75.zoom;if(!aim27)return 0;if(reloadLeft>0){const phase=clamp(1-reloadLeft/Math.max(.001,reloadDuration),0,1);return Math.max(0,1-phase*5,(phase-.8)*5);}return 1;}
