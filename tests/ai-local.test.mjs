@@ -18,10 +18,10 @@ test('IPA: SHA-256 coincide con docs/LOCAL-SOURCE.md', { skip }, async () => {
   assert.equal(s.ipa.packs, 19);
 });
 
-test('GL: 33 pares xml/bin descifrados palabra a palabra con una sola tabla', { skip }, async () => {
+test('GL: 50 pares xml/bin (entities, location, armas) descifrados con una sola tabla', { skip }, async () => {
   const { s } = await data();
-  assert.equal(s.glCipher.pairs, 33);
-  assert.equal(s.glCipher.pairsWordExact, 33);
+  assert.equal(s.glCipher.pairs, 50);
+  assert.equal(s.glCipher.pairsWordExact, 50);
   assert.equal(s.glCipher.tableSha256, '78d44c3996bfc9b2dbf9783fbf06cb4eea67fff37f97556941e51f4b81018395');
 });
 
@@ -147,4 +147,30 @@ test('GL: la tabla empírica coincide con el generador LCG del ejecutable y las 
     if (p.length % 4) tails++;
   }
   assert.equal(tails, 18);
+});
+
+test('Campaña: orden de misiones de la tabla del ejecutable, nombres y pantallas de carga', { skip }, async () => {
+  const { r, s } = await data();
+  assert.deepEqual(r.campaign.map(c => c.levelFile), ['jr_tutorial_old.lvl', 'level_01.lvl', 'level_02.lvl', 'jr_Level_01_part1.lvl', 'jr_Level_01_part2.lvl',
+    'bk_level_01.lvl', 'bk_level_02.lvl', 'jr_level_02.lvl', 'RF_level_01.lvl', 'mc_level_01.lvl', 'mc_level_02.lvl', 'mc_level_03.lvl', 'mc_level_boss.lvl']);
+  assert.equal(s.campaign.missions, 12); assert.equal(s.campaign.named, 12); assert.equal(s.campaign.lvlParsed, 13);
+  assert.equal(s.campaign.loadingSprites, 13); assert.equal(s.campaign.doubledTable, true);
+  // Contraste: las "Part 2" del texto original caen en los niveles *_part2 / *_02 / boss.
+  for (const i of [4, 6, 12]) assert.match(r.campaign[i].name, /Part 2$/);
+  assert.equal(r.campaign[1].name.length > 0, true);
+});
+
+test('Dependencias: todos los recursos referenciados por los niveles existen salvo 4 ausentes del IPA', { skip }, async () => {
+  const { r } = await data();
+  const missing = r.levels.flatMap(l => l.dependencies?.missing ?? []).sort();
+  assert.deepEqual(missing, ['location_01_ship:./meshes_bin/mp_ship_01_AI.bdae', 'location_01_ship:./meshes_bin/sh_l1_corridor_runway_AI.bdae',
+    'location_01_ship:./meshes_bin/sh_l1_elevator_AI.bdae', 'location_05_bunker:./cinematics/bk_level_01_40542_cinematic.cff']);
+  const camp = r.campaign.reduce((a, c) => a + c.dependencies.cff, 0);
+  assert.equal(camp, 516);
+});
+
+test('Cifrado GL en todos los paquetes y configuraciones de armas', { skip }, async () => {
+  const { s } = await data();
+  assert.equal(s.glCipher.pairs, 50); assert.equal(s.glCipher.pairsWordExact, 50);
+  assert.deepEqual(Object.keys(s.weapons).sort(), ['assault_rifle', 'drone_launcher', 'handgun', 'plasmagun', 'rocket_launcher', 'shotgun', 'sniper_rifle']);
 });

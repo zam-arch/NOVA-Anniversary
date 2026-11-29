@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
 import { Zip } from './zip.mjs';
+import { missionTable } from './exe-tables.mjs';
 import { F, R } from './load-engine.mjs';
 
 export const EXPECTED_IPA_SHA256 = '8fa64d2169ba9e4f264c708872ddf30151ed14455be48f7937907a582a956772';
@@ -39,19 +40,27 @@ export function openIPA(path) {
   const ipa = new Zip(buf);
   const packs = new Map();
   for (const n of ipa.names()) if (n.startsWith(APP) && n.endsWith('.pack')) packs.set(basename(n, '.pack'), new Zip(ipa.read(n)));
-  return { sha256: sha(buf), bytes: buf.length, packs };
+  return { sha256: sha(buf), bytes: buf.length, packs, exe: ipa.read(APP + 'NovaHD') };
 }
 
-export function recoverGL(entities) {
-  const names = new Set(entities.names());
+// Pares xml/bin cifrados de todos los paquetes (strings/ no está cifrado).
+export function glPairs(packs) {
   const pairs = [];
-  for (const n of names) {
-    if (!n.endsWith('.xml')) continue;
-    const bin = n.slice(0, -4) + '.bin';
-    if (!names.has(bin)) continue;
-    const plain = entities.read(n), cipher = entities.read(bin);
-    if (plain.length === cipher.length) pairs.push({ name: n, plain, cipher });
+  for (const [pack, z] of packs) {
+    const names = new Set(z.names());
+    for (const n of names) {
+      if (!n.endsWith('.xml') || n.includes('strings/')) continue;
+      const bin = n.slice(0, -4) + '.bin';
+      if (!names.has(bin)) continue;
+      const plain = z.read(n), cipher = z.read(bin);
+      if (plain.length === cipher.length) pairs.push({ name: pack + '/' + n, plain, cipher });
+    }
   }
+  return pairs;
+}
+
+export function recoverGL(packs) {
+  const pairs = glPairs(packs);
   pairs.sort((a, b) => a.name.localeCompare(b.name));
   const table = F.deriveGLTable(pairs);
   const check = pairs.map(p => {
@@ -62,10 +71,41 @@ export function recoverGL(entities) {
   return { pairs: pairs.length, samples: table.samples, table, tableSha, check };
 }
 
+// Resuelve una ruta de recurso de LVL (relativa a su paquete) a "paquete/entrada".
+export function resolveRef(packs, pack, ref) {
+  let q = ref.replace(/\\/g, '/'), k = pack;
+  const m = /^(?:\.\.\/)+data\/game\/([^/]+)\/(.*)$/.exec(q);
+  if (m) { k = m[1]; q = m[2]; }
+  else if (q.startsWith('../')) { const a = q.split('/'); k = a[1]; q = a.slice(2).join('/'); }
+  else q = q.replace(/^\.\//, '');
+  // Sin ruta explícita se prueba también entities (p. ej. effects.xml). Hipótesis: no verificada en el ejecutable.
+  for (const kk of q.includes('/') || k === 'entities' ? [k] : [k, 'entities']) {
+    const z = packs.get(kk);
+    const hit = z?.names().find(n => n.toLowerCase() === q.toLowerCase());
+    if (hit) return kk + '/' + hit;
+  }
+  return null;
+}
+
+// Dependencias de un nivel: todas las cadenas de recurso de sus registros + CFF + sonidos.
+export function levelDependencies(packs, pack, lvl, graph, sounds) {
+  const deps = { particle: new Set(), mesh: new Set(), animation: new Set(), cff: new Set(), xml: new Set(), sound: new Set(), voice: new Set(), missing: new Set() };
+  for (const r of lvl.records) if (r.particle) deps.particle.add(r.particle);
+  for (const r of lvl.records) for (const key of ['mesh', 'animation', 'file', 'puzzle', 'sound', 'effect']) {
+    if (!r[key]) continue;
+    if (key === 'sound') { const f = sounds.get(r[key].split('/').pop().toLowerCase()); (f ? deps.sound.add(f) : deps.missing.add(r[key])); continue; }
+    const res = resolveRef(packs, pack, r[key]);
+    if (!res) { deps.missing.add(pack + ':' + r[key]); continue; }
+    const kind = res.endsWith('.cff') ? 'cff' : res.endsWith('.xml') ? 'xml' : key === 'animation' || /anim/i.test(res) ? 'animation' : 'mesh';
+    deps[kind].add(res);
+  }
+  return deps;
+}
+
 export function recoverAll(ipaPath) {
   const ipa = openIPA(ipaPath);
   const entities = ipa.packs.get('entities');
-  const gl = recoverGL(entities);
+  const gl = recoverGL(ipa.packs);
   const constsBin = entities.read('consts.bin');
   const constsDec = F.glDecrypt(constsBin, gl.table);
   const consts = F.parseConsts(constsDec.data);
@@ -112,6 +152,9 @@ export function recoverAll(ipaPath) {
         if (F.ENEMY_TYPES.includes(r.type)) { enemyCounts[r.kind] = (enemyCounts[r.kind] || 0) + 1; if (r.animation) (enemyAnims[r.kind] ||= new Set()).add(r.animation.split('/').pop()); }
         if (r.kind === 'ambientSound' && r.sound) ambient[r.sound] = sounds.get(lower(r.sound.split('/').pop())) || null;
       }
+      const deps = levelDependencies(ipa.packs, pack, lvl, g, sounds);
+      for (const e of g.events) { const c = e.bound ? cff.get([...cff.keys()].find(k => k.toLowerCase() === (pack + '/cinematics/' + e.file.split('/').pop()).toLowerCase())) : null; if (!c) continue; for (const t of c.threads) for (const b of t.times) for (const k of b.commands) for (const a of k.attrs) { if (a.name === '$SfxID' && a.value) { const f = sounds.get(lower(a.value)); f ? deps.sound.add(f) : deps.missing.add(a.value); } if (/^\$MAIN_STRINGID/.test(a.name) && a.value) { const f = sounds.get(lower(a.value.replace(/^STR_/, '')) + '.wav'); if (f) deps.voice.add(f); } } }
+      row.dependencies = Object.fromEntries(Object.entries(deps).map(([k, v]) => [k, [...v].sort()]));
       Object.assign(row, { records: lvl.records.length, kinds, events: g.events.length, eventsBound: g.events.filter(e => e.bound).length,
         cffThreads: g.events.reduce((a, e) => a + e.threads, 0), triggers: g.triggers.length,
         triggersWithEvents: g.triggers.filter(t => t.events.length).length, waveManagers: g.waves.length,
@@ -124,6 +167,29 @@ export function recoverAll(ipaPath) {
   }
   levels.sort((a, b) => (a.pack + a.level).localeCompare(b.pack + b.level));
 
+  // Campaña (location_*.xml) y nombres en inglés; armas (*_config.xml).
+  const strings = F.parseStringTable(ipa.packs.get('strings').read('MAIN_map.bin'), ipa.packs.get('strings').read('MAIN_EN.off'), ipa.packs.get('strings').read('MAIN_EN.bin'));
+  // Orden de misiones según la tabla del ejecutable; nombre STR_FPS_LEVEL_NN (índice ≥ 1).
+  const mt = missionTable(ipa.exe), campaign = [];
+  mt.levels.forEach((file, index) => {
+    const lvl = levels.find(l => lower(l.level) === lower(file));
+    const key = index ? 'STR_FPS_LEVEL_' + String(index).padStart(2, '0') : null;
+    campaign.push({ index, mission: index || null, tutorial: index === 0, levelFile: file, pack: lvl?.pack ?? null,
+      loadingSprite: mt.loadingSprites?.[index] ?? null, nameKey: key, name: key ? strings[key] ?? null : null,
+      lvlParsed: !!lvl && !lvl.error, events: lvl?.events ?? 0, waveEnemies: lvl?.waveEnemies ?? 0,
+      dependencies: lvl?.dependencies ? Object.fromEntries(Object.entries(lvl.dependencies).map(([k, v]) => [k, v.length])) : null });
+  });
+  const locationXml = [];
+  for (const [pack, z] of ipa.packs) if (pack.startsWith('location_') && z.has(pack + '.xml')) {
+    const blocks = F.parseAttributeBlocks(z.read(pack + '.xml'));
+    locationXml.push({ pack, levels: blocks.filter(b => b.tag === 'level').map(b => b.values.levelFile), repairs: blocks.repairs });
+  }
+  const weapons = {};
+  for (const [pack, z] of ipa.packs) {
+    if (!pack.startsWith('weapon_') || !z.has(pack + '_config.xml')) continue;
+    weapons[pack.replace(/^weapon_/, '')] = F.parseAttributeBlocks(z.read(pack + '_config.xml'))[0].values;
+  }
+
   // Perfiles de IA por tipo de enemigo.
   const profiles = {};
   for (const kind of Object.keys(ENEMY_SFX)) {
@@ -133,7 +199,7 @@ export function recoverAll(ipaPath) {
       sounds: [...sounds.keys()].filter(s => s.startsWith(ENEMY_SFX[kind])).sort(),
       animationBanks: [...(enemyAnims[kind] || [])].sort() };
   }
-  return { ipa, gl, constsBin, constsDec, consts, cff, cffErrors, vocab, threads, commands, sounds, sfxRefs, voiceRefs, ambient, levels, profiles };
+  return { ipa, gl, strings, campaign, missionTable: mt, locationXml, weapons, constsBin, constsDec, consts, cff, cffErrors, vocab, threads, commands, sounds, sfxRefs, voiceRefs, ambient, levels, profiles };
 }
 
 export function summarize(r) {
@@ -145,12 +211,15 @@ export function summarize(r) {
     consts: { binSha256: sha(r.constsBin), bytes: r.constsBin.length, undecodedTail: r.constsDec.undecodedTail,
       plainSha256: sha(Buffer.from(r.constsDec.data)), params: r.consts.params.length, lists: Object.keys(r.consts.lists).length,
       labels: Object.fromEntries(Object.entries(r.consts.labels).map(([k, v]) => [k, { prefix: v.prefix, params: v.params, share: +v.share.toFixed(3) }])) },
+    strings: { en: Object.keys(r.strings).length },
+    campaign: { exeTableVmaddr: '0x' + r.missionTable.vmaddr.toString(16), entries: r.campaign.length, missions: r.campaign.filter(c => c.mission).length, lvlParsed: r.campaign.filter(c => c.lvlParsed).length, named: r.campaign.filter(c => c.name).length, loadingSprites: r.campaign.filter(c => c.loadingSprite).length, doubledTable: !!r.missionTable.doubledTable },
+    weapons: Object.fromEntries(Object.entries(r.weapons).map(([k, v]) => [k, Object.keys(v).length])),
     cff: { files: r.cff.size, errors: r.cffErrors.length, threads: r.threads, commands: r.commands, uniqueCommands: Object.keys(r.vocab).length },
     sounds: { wav: r.sounds.size, sfxRefs: cnt(r.sfxRefs), voiceRefs: cnt(r.voiceRefs), ambientRefs: cnt(r.ambient) },
     levels: r.levels.map(l => l.error ? { level: l.pack + '/' + l.level, error: l.error } : {
       level: l.pack + '/' + l.level, records: l.records, events: l.events, eventsBound: l.eventsBound, cffThreads: l.cffThreads,
       triggers: l.triggers, triggersWithEvents: l.triggersWithEvents, waveManagers: l.waveManagers, waveEntries: l.waveEntries,
-      waveEnemies: l.waveEnemies, refs: l.refs }),
+      waveEnemies: l.waveEnemies, refs: l.refs, dependencies: Object.fromEntries(Object.entries(l.dependencies).map(([k, v]) => [k, v.length])) }),
     enemies: Object.fromEntries(Object.entries(r.profiles).map(([k, p]) => [k, { instances: p.instances, constLists: p.constLists, params: p.params, sounds: p.sounds.length, animationBanks: p.animationBanks.length }])),
   };
 }
@@ -179,6 +248,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   writeFileSync(join(out, 'consts.json'), JSON.stringify(r.consts, null, 1));
   writeFileSync(join(out, 'cff-vocabulary.json'), JSON.stringify(r.vocab, null, 1));
   writeFileSync(join(out, 'ai-profiles.json'), JSON.stringify({ profiles: r.profiles, constsByList: r.consts.lists }, null, 1));
+  writeFileSync(join(out, 'campaign.json'), JSON.stringify(r.campaign, null, 1));
+  writeFileSync(join(out, 'weapons.json'), JSON.stringify(r.weapons, null, 1));
   writeFileSync(join(out, 'sounds.json'), JSON.stringify({ sfxRefs: r.sfxRefs, voiceRefs: r.voiceRefs, ambient: r.ambient }, null, 1));
   writeFileSync(join(out, 'levels.json'), JSON.stringify(r.levels.map(({ graph, ...l }) => ({ ...l, graph })), null, 0));
   console.log(JSON.stringify({ ...summary, levels: summary.levels.length, linkStats: Object.keys(summary.linkStats).length }, null, 1));

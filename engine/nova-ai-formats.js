@@ -128,8 +128,11 @@
                  : (e in ENT ? ENT[e] : m));
 
   // Devuelve la lista de elementos de nivel superior (los CFF tienen varios).
-  function parseXmlFragments(text) {
+  // lenient: cierra implícitamente elementos sin cerrar (algunos XML originales,
+  // p. ej. configuraciones de armas, tienen etiquetas sin '/'); cuenta las reparaciones.
+  function parseXmlFragments(text, opts = {}) {
     const top = [], stack = [];
+    let repairs = 0;
     let i = 0;
     const err = m => { throw Error(`XML ${m} at ${i}`); };
     while (i < text.length) {
@@ -141,7 +144,9 @@
       if (text.startsWith('<![CDATA[', i) || text.startsWith('<!', i)) err('unsupported markup');
       if (text[i + 1] === '/') {
         const e = text.indexOf('>', i); if (e < 0) err('unterminated close');
-        const name = text.slice(i + 2, e).trim(), open = stack.pop();
+        const name = text.slice(i + 2, e).trim();
+        if (opts.lenient && stack.some(x => x.tag === name)) while (stack[stack.length - 1].tag !== name) { stack.pop(); repairs++; }
+        const open = stack.pop();
         if (!open || open.tag !== name) err('mismatched </' + name + '>');
         i = e + 1; continue;
       }
@@ -162,6 +167,7 @@
       }
     }
     if (stack.length) err('unclosed <' + stack[stack.length - 1].tag + '>');
+    if (opts.lenient) top.repairs = repairs;
     return top;
   }
 
@@ -198,6 +204,59 @@
       const [pre, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
       out[l] = { prefix: pre, share: n / total, params: total };
     }
+    return out;
+  }
+
+  // ---------------------------------------------------------------------------
+  // XML de atributos tipados (configuración de armas, location_*.xml):
+  // <bloque> <int|float|bool|string name value/> <stringwarray name count value0…/> </bloque>
+  // ---------------------------------------------------------------------------
+  function parseAttributeBlocks(textOrBytes) {
+    const text = typeof textOrBytes === 'string' ? textOrBytes : decodeText(textOrBytes);
+    const els = parseXmlFragments(text, { lenient: true });
+    // Un elemento sin cerrar queda como hijo del anterior: se aplana a su bloque.
+    const walk = (el, into) => { for (const c of el.children) { into.push(c); walk(c, into); } };
+    const blocks = els.map(el => { const children = []; walk(el, children); return { tag: el.tag, children }; });
+    blocks.repairs = els.repairs;
+    const out = blocks.map(el => {
+      const values = {};
+      for (const c of el.children) {
+        const { name } = c.attrs;
+        if (name === undefined) throw Error('attribute block: missing name in <' + c.tag + '>');
+        if (c.tag === 'stringwarray') {
+          const n = +c.attrs.count;
+          if (!Number.isInteger(n) || n < 0) throw Error('stringwarray count');
+          values[name] = Array.from({ length: n }, (_, k) => { const v = c.attrs['value' + k]; if (v === undefined) throw Error('stringwarray value' + k); return v; });
+        } else values[name] = typedValue(c.tag, c.attrs.value ?? '');
+      }
+      return { tag: el.tag, values };
+    });
+    out.repairs = blocks.repairs;
+    return out;
+  }
+
+  // Tabla de cadenas: X_map.bin (u16 n; n × [u32 bytes, clave UTF-16LE]) +
+  // X_LANG.off (u16 n; n × u16 desplazamiento) + X_LANG.bin (texto UTF-16LE).
+  function parseStringTable(mapBytes, offBytes, binBytes) {
+    const m = new DataView(mapBytes.buffer, mapBytes.byteOffset, mapBytes.byteLength);
+    const n = m.getUint16(0, true), keys = [];
+    let i = 2;
+    const dec = new TextDecoder('utf-16le');
+    for (let k = 0; k < n; k++) {
+      const len = m.getUint32(i, true); i += 4;
+      if (i + len > mapBytes.length) throw Error('string map bounds');
+      keys.push(dec.decode(mapBytes.subarray(i, i + len))); i += len;
+    }
+    if (i !== mapBytes.length) throw Error('string map trailing bytes');
+    const o = new DataView(offBytes.buffer, offBytes.byteOffset, offBytes.byteLength);
+    if (offBytes.length !== 2 + 2 * n || o.getUint16(0, true) !== n) throw Error('string offsets size');
+    const offs = keys.map((_, k) => o.getUint16(2 + 2 * k, true));
+    const out = {};
+    keys.forEach((key, k) => {
+      const a = offs[k], b = k + 1 < n ? offs[k + 1] : binBytes.length;
+      if (a > b || b > binBytes.length || a % 2) throw Error('string offset order');
+      out[key] = dec.decode(binBytes.subarray(a, b)).replace(/\0+$/, '').trim();
+    });
     return out;
   }
 
@@ -296,6 +355,11 @@
   const STRINGS = {
     1: { 52: 'mesh' }, 7: { 76: 'mesh', 80: 'animation' }, 40: { 76: 'mesh' }, 66: { 52: 'file' }, 72: { 52: 'sound' },
     32: { 52: 'mesh' }, 71: { 52: 'mesh', 56: 'puzzle' }, enemy: { 52: 'mesh', 56: 'animation' },
+    2: { 52: 'mesh' }, 3: { 60: 'effect' }, 4: { 52: 'mesh' }, 6: { 52: 'mesh' }, 8: { 52: 'mesh' }, 9: { 52: 'mesh' },
+    29: { 52: 'mesh' }, 33: { 52: 'particle' }, 34: { 76: 'mesh' }, 35: { 52: 'mesh' }, 36: { 76: 'mesh' }, 37: { 76: 'mesh' },
+    38: { 76: 'mesh', 80: 'animation' }, 39: { 76: 'mesh' }, 41: { 76: 'mesh' }, 42: { 76: 'mesh' }, 45: { 76: 'mesh' },
+    46: { 52: 'mesh' }, 47: { 52: 'mesh' }, 48: { 52: 'mesh' }, 49: { 52: 'mesh' }, 51: { 52: 'mesh' }, 53: { 52: 'mesh' },
+    54: { 52: 'mesh' }, 80: { 76: 'mesh' }, 132: { 52: 'mesh' }, 133: { 52: 'mesh' }, 134: { 76: 'mesh' }, 135: { 76: 'mesh' },
   };
 
   function readLVL(bytes) {
@@ -344,6 +408,6 @@
 
   root.NovaAIFormats = {
     GL_SLOTS, rotl, rotr, glDecrypt, glEncrypt, deriveGLTable, glTableFromSeed, decodeText, parseXmlFragments,
-    parseConsts, labelConstLists, parseCFF, attrReference, readLVL, ENTITY_KINDS, ENEMY_TYPES: [...ENEMY_TYPES], LINKS,
+    parseConsts, labelConstLists, parseAttributeBlocks, parseStringTable, parseCFF, attrReference, readLVL, ENTITY_KINDS, ENEMY_TYPES: [...ENEMY_TYPES], LINKS,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

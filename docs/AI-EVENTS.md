@@ -9,7 +9,7 @@ con contenido original se generan en `local/extracted/ai/` (ignorado por Git).
 
 ```
 node reverse-engineering/ai/recover-ai.mjs local/originals/nova-ipad-1.0.6.ipa --out local/extracted/ai
-npm test        # 16 pruebas sintéticas nuevas + 13 locales (se saltan si falta el IPA; NOVA_IPA=ruta para otra ubicación)
+npm test        # pruebas sintéticas + locales (las locales se saltan sin IPA) (se saltan si falta el IPA; NOVA_IPA=ruta para otra ubicación)
 ```
 
 Sin dependencias (Node ≥ 22; lector ZIP propio). Salidas locales: `summary.json`
@@ -23,6 +23,7 @@ Sin dependencias (Node ≥ 22; lector ZIP propio). Salidas locales: `summary.jso
 | `engine/nova-ai-formats.js` | Script clásico (`globalThis.NovaAIFormats`): cifrado GL, XML mínimo, `parseConsts`, `parseCFF`, `readLVL`. Funciona en navegador/WebView y en Node. |
 | `engine/nova-cff-runtime.js` | `globalThis.NovaCFFRuntime`: planificador de hilos CFF con manejadores del host y `buildLevelGraph`. |
 | `reverse-engineering/ai/recover-ai.mjs` | CLI de recuperación desde el IPA. Exporta `recoverAll`/`summarize` para pruebas. |
+| `reverse-engineering/ai/exe-tables.mjs` | Lectura de tablas del ejecutable (orden de misiones, pantallas de carga). |
 | `reverse-engineering/ai/zip.mjs`, `load-engine.mjs` | Lector ZIP y carga de los scripts del motor en Node. |
 | `reverse-engineering/ai/to-nap.mjs`, `tools/pipeline/stages/ai-events.mjs` | Adaptador al contrato NAP v1 del hilo 5 (`event`, `ai`) y etapa del pipeline; registrar en `STAGES` cuando se fusione el arnés. |
 | `tests/ai-formats.test.mjs`, `tests/ai-runtime.test.mjs` | Fixtures sintéticos únicamente. |
@@ -228,7 +229,60 @@ sonidos ambientales (tipo 72) existen. Voces: `STR_X` → `voices/X.wav`, 183 de
 enemigo (`sfx_grunt_*`, `sfx_imp_*`…: attack/detect/die/grunt/hit) asignadas
 por nombre, sin certificar el instante exacto de disparo.
 
-## 6. Migración (zip v0.112 frente al repo)
+## 6. Organización del juego: misiones y dependencias
+
+**Orden de misiones (verificado en el ejecutable).** `exe-tables.mjs` lee el Mach-O
+y localiza en `__DATA` (vmaddr `0x3fb5bc`) la tabla de 13 punteros a nombres de
+nivel, precedida por la de 13 pantallas de carga (`.bsprite`) y seguida por una
+tabla duplicada (cada nivel dos veces salvo el tutorial, semántica pendiente).
+El índice 0 es el tutorial; los índices 1–12 se corresponden con las claves
+`STR_FPS_LEVEL_01…12` de `strings.pack/MAIN` (contraste: las tres «Part 2» caen en
+`jr_Level_01_part2`, `bk_level_02` y `mc_level_boss`; la 01 es la misión ya
+identificada en v0.98).
+
+| Índice | Nivel | Paquete | Eventos | Enemigos de oleada | CFF | Mallas | Voces |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 0 (tutorial) | jr_tutorial_old | jungle | 13 | 6 | 13 | 19 | 18 |
+| 1 | level_01 | ship | 50 | 23 | 50 | 94 | 16 |
+| 2 | level_02 | ship | 67 | 66 | 67 | 103 | 25 |
+| 3 | jr_Level_01_part1 | jungle | 37 | 89 | 37 | 58 | 6 |
+| 4 | jr_Level_01_part2 | jungle | 33 | 88 | 33 | 62 | 17 |
+| 5 | bk_level_01 | bunker | 37 | 59 | 36 | 78 | 11 |
+| 6 | bk_level_02 | bunker | 15 | 0 | 15 | 28 | 4 |
+| 7 | jr_level_02 | jungle | 80 | 149 | 80 | 66 | 4 |
+| 8 | RF_level_01 | robotic | 33 | 52 | 33 | 51 | 31 |
+| 9 | mc_level_01 | monolitic | 40 | 23 | 40 | 61 | 16 |
+| 10 | mc_level_02 | monolitic | 47 | 87 | 47 | 66 | 13 |
+| 11 | mc_level_03 | monolitic | 53 | 13 | 53 | 65 | 1 |
+| 12 | mc_level_boss | monolitic | 12 | 0 | 12 | 17 | 15 |
+
+Los `location_*.xml` del IPA solo listan parte de los niveles (p. ej. `RF_level_02`,
+inexistente): no son la fuente del orden. **Dependencias**: por nivel se resuelven
+todas las cadenas de recurso de los registros LVL, los CFF y sus sonidos/voces
+(`levels.json`, campo `dependencies`). Solo faltan en el IPA 4 recursos:
+`sh_l1_corridor_runway_AI.bdae`, `sh_l1_elevator_AI.bdae` (level_01),
+`mp_ship_01_AI.bdae` (ship_mp2) y `bk_level_01_40542_cinematic.cff`.
+
+**Cifrado en todos los paquetes.** 50 pares xml/bin (entities, `location_*`,
+`weapon_*_config`, efectos de arma) se descifran con la misma tabla; `strings/`
+no está cifrado. Las 7 configuraciones de arma se leen con `parseAttributeBlocks`
+(modo tolerante: tres archivos originales tienen etiquetas sin cerrar).
+
+## 7. Estado por sistema
+
+| Sistema | Extraído | Decodificado | Interpretado | Integrado | Verificado |
+|---|---|---|---|---|---|
+| Cifrado GL (.bin) | sí | sí (50/50 + colas) | sí (generador del ejecutable) | herramienta | sí: tabla empírica = LCG del binario |
+| consts (IA) | sí | sí (354) | parcial: lista↔enemigo por prefijo | no (motor pendiente) | descifrado y XML válido |
+| CFF eventos | sí | sí (967/967) | parcial: reloj/condiciones hipótesis | runtime JS + NAP | recuentos = v0.105; 967 terminan |
+| LVL entidades | sí | 19/21 | enlaces medidos; 9 campos de enemigo sin semántica | grafo + NAP | resolución por campo |
+| Oleadas | sí | sí | gestor→entrada→portal→enemigos | grafo | 364/365 entradas |
+| Orden de misiones | sí | sí | sí | campaign.json | tabla del ejecutable + nombres |
+| Dependencias | sí | sí | sí | levels.json | 4 ausentes en el IPA |
+| Sonido/voces | sí | (hilo previo) | por nombre | perfiles | existencia de archivos |
+| Armas (config) | sí | sí | nombres de parámetros | weapons.json | — |
+
+## 8. Migración (zip v0.112 frente al repo)
 
 El repo tiene 13 archivos; el paquete de transferencia 664. Del área de este hilo
 faltan en el repo: `recover99/100/101/105.py` (CFF y LVL en Python, ahora
@@ -237,7 +291,7 @@ sustituidos por este módulo), `campaign99…105.js` (visores/simulador v0.100),
 `campaign106/108.js`, `mechanism110.js`, `lifts111.js`. No se han copiado: el
 hilo 5 (auditoría) debe decidir qué se migra.
 
-## 7. Siguiente integración (ChatGPT/Codex)
+## 9. Siguiente integración
 
 1. Cargar `nova-ai-formats.js` y `nova-cff-runtime.js` en el HTML de la v0.112.
 2. Implementar manejadores con las entidades reales: `FollowWayPoint`,

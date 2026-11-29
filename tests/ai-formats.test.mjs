@@ -141,3 +141,27 @@ test('GL: tabla por semilla cifra y descifra colas de 1–3 bytes', () => {
   const d = F.deriveGLTable(pairs);
   assert.deepEqual([...d.key], [...t.key]); assert.deepEqual([...d.rot], [...t.rot]);
 });
+
+test('Atributos tipados: etiquetas sin cerrar se reparan y stringwarray', () => {
+  const x = '<location>\n<stringwarray name="packName" count="2" value0="a.pack" value1="b.pack"/>\n<string name="n" value="X"/>\n</location>\n' +
+    '<attributes>\n<int name="ID" value="-1"/>\n<string name="sfx_reload" value="r.wav">\n<float name="RANGE" value="2500.000000"/>\n</attributes>';
+  const b = F.parseAttributeBlocks(x);
+  assert.equal(b.length, 2);
+  assert.deepEqual([...b[0].values.packName], ['a.pack', 'b.pack']);
+  assert.equal(b[1].values.ID, -1);
+  assert.equal(b[1].values.sfx_reload, 'r.wav');
+  assert.equal(b[1].values.RANGE, 2500);
+  assert.equal(b.repairs, 1);
+  assert.throws(() => F.parseXmlFragments('<a><b></a>'), /mismatched/); // estricto por defecto
+});
+
+test('Tabla de cadenas: mapa UTF-16, desplazamientos y texto', () => {
+  const u16 = s => Uint8Array.from([...s].flatMap(c => [c.charCodeAt(0), 0]));
+  const keys = ['K1', 'KEY2'], texts = ['Hola', 'Mundo'];
+  const map = [2, 0]; for (const k of keys) { const b = u16(k); map.push(b.length, 0, 0, 0, ...b); }
+  const bin = [], offs = [2, 0];
+  for (const t of texts) { offs.push(bin.length & 255, bin.length >> 8); bin.push(...u16(t), 0, 0); }
+  const t = F.parseStringTable(Uint8Array.from(map), Uint8Array.from(offs), Uint8Array.from(bin));
+  assert.equal(t.K1, 'Hola'); assert.equal(t.KEY2, 'Mundo');
+  assert.throws(() => F.parseStringTable(Uint8Array.from(map), Uint8Array.from([3, 0, 0, 0]), Uint8Array.from(bin)), /offsets/);
+});
