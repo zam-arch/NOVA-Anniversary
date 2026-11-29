@@ -38,12 +38,11 @@
    "extracted": "yes",
    "decoded": "yes",
    "interpreted": "yes",
-   "integrated": "no",
-   "verified": "partial",
-   "evidence": "LCG + rol/ror descrito en 0x1c884c; hilo 3 descifra consts.bin (354 parámetros de IA)",
+   "integrated": "partial",
+   "verified": "yes",
+   "evidence": "LCG del ejecutable (0x1c884c); 50/50 pares con colas; tabla empírica = LCG; herramienta en PR #4",
    "refs": [
-    "/mnt/project-files/hilo4-ejecutable/HALLAZGOS.md",
-    "docs/AI-EVENTS.md (PR del hilo 3)"
+    "docs/AI-EVENTS.md §7 (PR #4)"
    ]
   },
   {
@@ -232,25 +231,27 @@
    "extracted": "yes",
    "decoded": "yes",
    "interpreted": "partial",
-   "integrated": "no",
+   "integrated": "partial",
    "verified": "partial",
-   "evidence": "519 assets event (NAP) con status hypothesis/pending; runtime nova-cff-runtime.js (rama del hilo 3)",
+   "evidence": "967/967; reloj y condiciones = hipótesis; runtime JS + NAP; recuentos = v0.105",
    "refs": [
-    "docs/AI-EVENTS.md (rama del hilo 3)"
+    "docs/AI-EVENTS.md §7 (PR #4)"
    ]
   },
   {
    "id": "ai.archetypes",
    "system": "IA",
-   "resource": "arquetipos y parámetros",
+   "resource": "constantes de IA (354 parámetros)",
    "owner": "hilo 3",
    "extracted": "yes",
    "decoded": "yes",
    "interpreted": "partial",
    "integrated": "no",
    "verified": "partial",
-   "evidence": "9 assets ai; 354 parámetros de consts.bin",
-   "refs": []
+   "evidence": "asignación lista↔enemigo por prefijo; XML válido; 9 assets ai NAP",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
   },
   {
    "id": "levels.entities",
@@ -262,9 +263,10 @@
    "interpreted": "partial",
    "integrated": "partial",
    "verified": "partial",
-   "evidence": "19/21 decodificados (level_mp y untitled sin soporte); constructores parciales 0x7b5bc; PR #5 docs/MAPS-MATERIALS.md",
+   "evidence": "19/21 decodificados (level_mp y untitled sin soporte); constructores parciales 0x7b5bc; PR #5 docs/MAPS-MATERIALS.md; hilo 3: grafo de enlaces medido por campo (PR #4)",
    "refs": [
-    "docs/MAPS-MATERIALS.md (PR #5)"
+    "docs/MAPS-MATERIALS.md (PR #5)",
+    "docs/AI-EVENTS.md §7 (PR #4)"
    ]
   },
   {
@@ -318,7 +320,7 @@
    "interpreted": "partial",
    "integrated": "partial",
    "verified": "partial",
-   "evidence": "430 completos, 17 con discrepancias; no vinculados al combate",
+   "evidence": "430 completos, 17 con discrepancias; no vinculados al combate; hilo 3: sonidos/voces vinculados por nombre a perfiles (existencia verificada)",
    "refs": [
     "docs/STATUS.md"
    ]
@@ -340,14 +342,16 @@
    "id": "missions.order",
    "system": "Campaña",
    "resource": "12 misiones + tutorial",
-   "owner": "hilo 3 / hilo 2",
+   "owner": "hilo 3",
    "extracted": "yes",
-   "decoded": "partial",
-   "interpreted": "partial",
+   "decoded": "yes",
+   "interpreted": "yes",
    "integrated": "partial",
-   "verified": "partial",
-   "evidence": "catálogo de 13 entradas en el menú (regresión de navegador); 0/12 misiones jugables",
-   "refs": []
+   "verified": "yes",
+   "evidence": "tabla del ejecutable vmaddr 0x3fb5bc: jr_tutorial_old, level_01, level_02, jr_Level_01_part1, jr_Level_01_part2, bk_level_01, bk_level_02, jr_level_02, RF_level_01, mc_level_01, mc_level_02, mc_level_03, mc_level_boss (STR_FPS_LEVEL_01..12); campaign.json; 0/12 jugables en el motor",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
   },
   {
    "id": "engine.modules",
@@ -404,6 +408,51 @@
    "verified": "no",
    "evidence": "integrados solo como clasificación; escala ×1/×2 y combinadores pendientes del ejecutable",
    "refs": []
+  },
+  {
+   "id": "waves",
+   "system": "Horda/Oleadas",
+   "resource": "oleadas (gestor → entrada → portal → enemigos)",
+   "owner": "hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "yes",
+   "evidence": "grafo; 364/365 entradas resueltas (PR #4)",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "levels.dependencies",
+   "system": "Campaña",
+   "resource": "dependencias de recursos por nivel",
+   "owner": "hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "yes",
+   "integrated": "partial",
+   "verified": "partial",
+   "evidence": "levels.json; solo faltan 4 recursos en el IPA (PR #4)",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
+  },
+  {
+   "id": "weapons.config",
+   "system": "Armas",
+   "resource": "configuración de 7 armas",
+   "owner": "hilo 3",
+   "extracted": "yes",
+   "decoded": "yes",
+   "interpreted": "partial",
+   "integrated": "partial",
+   "verified": "no",
+   "evidence": "nombres de parámetros; weapons.json (PR #4); sin verificar contra el juego",
+   "refs": [
+    "docs/AI-EVENTS.md §7 (PR #4)"
+   ]
   }
  ]
 }
