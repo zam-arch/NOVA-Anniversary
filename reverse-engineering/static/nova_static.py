@@ -12,6 +12,8 @@ Usage (run with python3 -I from the repository root; outputs go to local/):
   nova_static.py BIN fields ADDR [--reg 0]         # this-relative field accesses
   nova_static.py BIN r2script --out local/static/names.r2
   nova_static.py BIN ghidra-names --out local/static/ghidra-symbols.txt  # ImportSymbolsScript.py
+  nova_static.py BIN consts [--out F]                # consts.bin name -> list -> global (+ compiled values)
+  nova_static.py BIN entities [--func 0x7b5bc] [--json] [--out F]  # switch type -> constructor/vtable/file
 
 BIN is the Mach-O inside the IPA (Payload/NovaHD.app/NovaHD) or the IPA itself.
 Nothing derived from the binary is written outside --out.
@@ -32,6 +34,8 @@ sys.path.insert(0, str(HERE))
 from armindex import Index, build_report  # noqa: E402
 from macho32 import MachO  # noqa: E402
 from rtti import recover  # noqa: E402
+from consts_map import describe, recover_consts  # noqa: E402
+from entity_factory import best_file, recover_factory  # noqa: E402
 
 
 def load_binary(path: Path) -> bytes:
@@ -263,6 +267,42 @@ def cmd_ghidra_names(s: Session, a):
     write(a.out, "\n".join(rows) + "\n")
 
 
+LEVEL_LOAD_FACTORY = 0x7B5BC  # Level_LOAD.cpp, NovaHD 1.0.6
+
+
+def cmd_entities(s: Session, a):
+    f = recover_factory(s.idx, s.report["functions"], int(a.func, 0))
+    if a.json:
+        def hx(v):
+            return "0x%x" % v if isinstance(v, int) else v
+        cases = [dict(e, target=hx(e["target"]), ctor=hx(e["ctor"]), vtable=hx(e["vtable"]),
+                      calls=[hx(c) for c in e["calls"]]) for e in f["cases"]]
+        write(a.out, json.dumps(dict(f, switch=hx(f["switch"]), default=hx(f["default"]), alloc=hx(f["alloc"]),
+                                     cases=cases), indent=1))
+        return
+    lines = ["# switch 0x%x  bias %d  default 0x%x  alloc %s" % (f["switch"], f["bias"], f["default"] or 0,
+                                                               hex(f["alloc"]) if f["alloc"] else "-"),
+             "# type size ctor vtable slots own file evidence"]
+    for e in f["cases"]:
+        ev = ", ".join("%s:%d" % kv for kv in e["own_files"][:3])
+        lines.append("%4d %6s %9s %9s %4d %4d %-28s %s %s" % (
+            e["type"], e["size"] if e["size"] is not None else "-", hex(e["ctor"]) if e["ctor"] else "-",
+            hex(e["vtable"]) if e["vtable"] else "-", e["slots"], e["own_slots"],
+            best_file(e) or e["ctor_file"] or "-", ev, " ".join(e["bdae"][:3])))
+    lines.append("# default (assert) types: %s" % ",".join(map(str, f["default_types"])))
+    write(a.out, "\n".join(lines) + "\n")
+
+
+def cmd_consts(s: Session, a):
+    rows = []
+    for r in recover_consts(s.idx):
+        d = describe(r)
+        d["call"] = "0x%x" % r["call"]
+        d["global"] = "0x%x" % r["global"] if r["global"] is not None else None
+        rows.append(d)
+    write(a.out, json.dumps(rows, indent=1))
+
+
 def write(out, text):
     if not out:
         print(text)
@@ -286,6 +326,9 @@ def main(argv=None):
     p = sub.add_parser("fields"); p.add_argument("addr"); p.add_argument("--reg", default="0")
     p = sub.add_parser("r2script"); p.add_argument("--out")
     p = sub.add_parser("ghidra-names"); p.add_argument("--out")
+    p = sub.add_parser("consts"); p.add_argument("--out")
+    p = sub.add_parser("entities"); p.add_argument("--func", default=hex(LEVEL_LOAD_FACTORY))
+    p.add_argument("--json", action="store_true"); p.add_argument("--out")
     a = ap.parse_args(argv)
     s = Session(a.binary)
     globals()["cmd_" + a.cmd.replace("-", "_")](s, a)

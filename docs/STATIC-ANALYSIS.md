@@ -16,7 +16,11 @@ Todo lo que se deriva del binario (índices, nombres, desensamblado) se escribe 
 | `macho32.py` | Lector Mach-O 32 bits (segmentos, secciones, símbolos, stubs de importación, LC_ENCRYPTION_INFO, slices fat). |
 | `armindex.py` | Indexador A32: BL/BLX, LDR/VLDR literales, MOV inmediato, PUSH/POP, accesos `[rN,#imm]`; límites de función, referencias a strings, argumentos constantes de llamadas, aserciones, tablas `switch`, accesos a campos de `this` con seguimiento de alias, atribución de ficheros fuente y propagación por contigüidad. |
 | `rtti.py` | Recuperación de typeinfo y vtables (Itanium ABI): 411 tipos, 849 vtables, 260 relaciones de herencia. |
-| `nova_static.py` | CLI: `summary`, `index`, `vtables`, `files`, `xref`, `disasm` (anotado, requiere `capstone`), `fields`, `r2script`, `ghidra-names`. |
+| `nova_static.py` | CLI: `summary`, `index`, `vtables`, `files`, `xref`, `disasm` (anotado, requiere `capstone`), `fields`, `r2script`, `ghidra-names`, `entities`, `consts`. |
+| `entity_factory.py` | Fábrica `switch` tipo → clase: tamaño de `new`, constructor (sigue el salto al constructor base), vtable instalada, slots propios y fichero fuente. |
+| `consts_map.py` | Registro de parámetros de `consts.bin`: nombre → lista → global, con los tres valores compilados de cada llamada. |
+| `cff_dispatch.py` | Tablas de despacho de órdenes CFF (`execute` y `step`) y clasificación de cada id. |
+| `cff_ref.py` | Modelo de referencia del planificador CFF (bloques con marca de tiempo, condiciones, `While*`). Oráculo para `engine/nova-cff-runtime.js`. |
 | `bres_reloc.py` | Cabecera BRES y tabla de reubicación (mapa puntero/escalar de cualquier BDAE). |
 | `gl_crypt.py` | Cifrado de los `.bin` de datos (descifrado e inverso). |
 | `glitch_ref.py` | Implementación de referencia, en Python puro, de la aritmética observada: matriz local, slerp, muestreo de pistas, pista de ángulo, paleta de huesos, skinning, tiempo. Sirve de oráculo para el motor JS. |
@@ -28,6 +32,8 @@ python3 -I reverse-engineering/static/nova_static.py local/originals/NovaHD summ
 python3 -I reverse-engineering/static/nova_static.py local/originals/NovaHD index --out local/static/index.json
 python3 -I reverse-engineering/static/nova_static.py local/originals/NovaHD disasm 0x28b750
 python3 -I reverse-engineering/static/nova_static.py local/originals/NovaHD xref 'consts\.bin'
+python3 -I reverse-engineering/static/nova_static.py local/originals/NovaHD entities --out local/static/entities.txt
+python3 -I reverse-engineering/static/nova_static.py local/originals/NovaHD consts --out local/static/consts-map.json
 python3 -I reverse-engineering/static/gl_crypt.py local/extracted/consts.bin --out local/extracted/consts.xml
 python3 -m unittest discover -s tests/static
 ```
@@ -97,13 +103,127 @@ Cada hecho tiene dirección y prueba. "Comprobado en datos" significa que se val
 - Las tres palabras del descriptor de muestreo (`d+0 = 4`, `d+12 = 6`, `d+24 = 15`) son idénticas en las 2.582 pistas: no hay pistas en modo paso diferenciadas por archivo.
 - Slerp del binario niega `q1` cuando `dot < 0`; negar `q2` (PR 2) da la misma rotación (q y −q son equivalentes).
 
+## Sistemas de juego (2026-11-29)
+
+Estado de cada resultado: **verificado** = comprobado contra el binario y los datos con una prueba; **decodificado** = leído del binario sin contraste con datos; **interpretado** = hipótesis con la evidencia indicada.
+
+### Fábrica de entidades de nivel (`Level_LOAD.cpp` 0x7b5bc) — verificado
+
+- `switch (tipo − 1)` de 136 casos en 0x7b5e0; el tipo es el `u16` del registro LVL. Por defecto `assert(0)` en la línea 1744.
+- Cada caso: `p = new(SIZE)` (0x6373c) y constructor; los constructores completos son un salto al constructor base, que instala la vtable.
+- Los 61 tipos presentes en los 19 LVL leídos tienen caso propio; ninguno cae en el `assert`. Tipos con caso pero sin instancias: 52, 55, 68, 136.
+- Los 14 tipos que el hilo 3 nombró por mallas y referencias CFF coinciden con el fichero fuente del constructor o de sus métodos virtuales propios (prueba `test_level_load_factory`).
+- Tipos 1 y 2 comparten manejador (sector), 3 llama a `PhysicalWorld.cpp`, 4 y 5 no crean objeto (actualizan el nivel). 67 (waypoint) y 112 usan el mismo constructor: 112 es una variante de waypoint (interpretado: waypoint de cámara, por `^CameraWayPoint` en CFF).
+- **Corrección para el hilo 3:** el tipo 29 (18 instancias, etiquetado `asteroid`) construye una clase con vtable de 114 entradas que comparte métodos de `IEnemy.cpp`: es un enemigo. Su fichero no tiene asserts (queda entre `CristalPortal.cpp` y `Grunt.cpp`). Nombre pendiente.
+- "Entre A y B" indica un fichero sin asserts que el enlazador situó entre A y B. "IEnemy" marca vtables de ≥ 114 entradas.
+
+| Tipo | Hilo 3 | Tamaño | Constructor | Slots (propios) | Fichero fuente (evidencia) |
+|---:|---|---:|---|---:|---|
+| 1 | sector | — | sin new | — | — |
+| 2 | sectorAlt | — | sin new | — | — |
+| 3 | effect | — | sin new | — | — |
+| 4 | collisionMesh | — | sin new | — | — |
+| 5 | — | — | sin new | — | — |
+| 6 | skybox | 384 | 0x9fbdc | 67 (67) | entre Shotgun.cpp y Handgun.cpp |
+| 7 | door | 1232 | 0x785a0 | 62 (13) | Door.cpp |
+| 8 | prop | 360 | 0x857ac | 61 (5) | entre WayPoint.cpp y CinematicManager.cpp |
+| 9 | animatedProp | 480 | 0x834e0 | — | entre Cinematic.cpp y WayPoint.cpp |
+| 16 | group | 396 | 0xa20f4 | 61 (7) | entre Handgun.cpp y MenuButtons.cpp |
+| 17 | fiend | 1388 | 0xa839c | 115 (35) | Fiend.cpp · IEnemy |
+| 20 | heavyDaemon | 1388 | 0xe9444 | 115 (35) | HeavyDaemon.cpp · IEnemy |
+| 22 | marine | 1532 | 0xe0da0 | 120 (41) | Corrupted.cpp · IEnemy |
+| 23 | spiderBoss | 1432 | 0xeb548 | 115 (25) | entre HeavyDaemon.cpp y Marine.cpp · IEnemy |
+| 24 | sentinel | 1368 | 0x10b784 | 114 (29) | Sentinel.cpp · IEnemy |
+| 27 | redDaemon | 1500 | 0x147e88 | 115 (43) | RedDaemon.cpp · IEnemy |
+| 28 | imp | 1560 | 0x14fe08 | 115 (43) | Imp.cpp · IEnemy |
+| 29 | asteroid | 1336 | 0x16f37c | 114 (27) | entre CristalPortal.cpp y Grunt.cpp · IEnemy |
+| 30 | grunt | 1524 | 0x174598 | 115 (42) | Grunt.cpp · IEnemy |
+| 31 | finalBoss | 1920 | 0x1c303c | 115 (28) | SentinelBoss.cpp · IEnemy |
+| 32 | portal | 512 | 0xc61f8 | 62 (11) | entre ConsoleObject.cpp y Elevator.cpp |
+| 33 | particles | 452 | 0x852d0 | 61 (6) | entre WayPoint.cpp y CinematicManager.cpp |
+| 34 | physicsProp | 612 | 0x9eb40 | 62 (14) | entre Shotgun.cpp y Handgun.cpp |
+| 35 | pickup | 488 | 0xa456c | 62 (12) | entre PowerUp.cpp y Fiend.cpp |
+| 36 | crate | 384 | 0xb0460 | 61 (13) | entre Crate.cpp y MachineGunStatic.cpp |
+| 37 | console | 748 | 0xbba3c | 64 (15) | ConsoleObject.cpp |
+| 38 | machineGunStatic | 764 | 0xb4174 | 63 (14) | MachineGunStatic.cpp |
+| 39 | machineGunCeiling | 620 | 0xcd550 | 62 (14) | MachineGunEnemy.cpp |
+| 40 | lift | 808 | 0xc6f38 | 65 (17) | Elevator.cpp |
+| 41 | — | 480 | 0xc4ee8 | 63 (11) | entre ConsoleObject.cpp y Elevator.cpp |
+| 42 | train | 608 | 0xcc148 | 62 (13) | Level_SAVE.cpp |
+| 44 | — | 572 | 0xf6c74 | 63 (10) | entre BulletHeavyDaemon.cpp y Plasmagun.cpp |
+| 45 | — | 564 | 0x108ae0 | 62 (13) | Destroyable.cpp |
+| 46 | — | 540 | 0x10e134 | 62 (14) | PlasmaPipe.cpp |
+| 47 | — | 504 | 0x11067c | 62 (6) | entre SentinelBullet.cpp y GS_MiniGame.cpp |
+| 48 | respawnPortal | 496 | 0x111124 | 62 (13) | entre SentinelBullet.cpp y GS_MiniGame.cpp |
+| 49 | — | 532 | 0x1234bc | 62 (10) | ElectricBeam.cpp |
+| 51 | — | 572 | 0x13625c | 63 (13) | entre ParalyzeBullet.cpp y Floor.cpp |
+| 52 | — | 556 | 0x13853c | 62 (11) | Floor.cpp |
+| 53 | respawnPortalAlt | 492 | 0x13ba68 | 62 (10) | entre JumpPad.cpp y GS_Panel.cpp |
+| 54 | jumpPad | 520 | 0x13b2d0 | 62 (9) | JumpPad.cpp |
+| 55 | — | 572 | 0x13d67c | 62 (8) | entre GS_Panel.cpp y Level_RESPAWN.cpp |
+| 57 | aiPoint | 40 | 0x14e2ac | 3 (3) | ActionWayPoint.cpp |
+| 64 | trigger | 448 | 0x6a3a0 | 63 (12) | entre mtxlib.cpp y WeaponManager.cpp |
+| 66 | event | 32 | 0x825cc | — | entre Level_LOAD.cpp y Cinematic.cpp |
+| 67 | waypoint | 56 | 0x84cd8 | 2 (0) | entre WayPoint.cpp y CinematicManager.cpp |
+| 68 | — | 52 | 0xc9dc8 | 3 (3) | entre Elevator.cpp y Level_SAVE.cpp |
+| 69 | spawnPoint | 384 | 0xa0090 | 61 (10) | entre Shotgun.cpp y Handgun.cpp |
+| 71 | puzzleContainer | 684 | 0x12738c | 63 (14) | entre HackGame.cpp y cMediaPlayer_iPhone.cpp |
+| 72 | ambientSound | 40 | 0x132a74 | — | entre XPlayerManager.cpp y ParalyzeBullet.cpp |
+| 73 | — | 36 | 0x160ddc | 2 (2) | entre Imp_Ranged.cpp y Debugger.cpp |
+| 80 | vehicle | 640 | 0x186ed0 | 62 (13) | Car.cpp |
+| 96 | — | — | sin new | — | — |
+| 97 | — | 364 | 0x143724 | 61 (7) | entre Table.cpp y RedDaemon.cpp |
+| 112 | roomNode | 56 | 0x84cd8 | 2 (0) | entre WayPoint.cpp y CinematicManager.cpp |
+| 113 | roomLink | — | sin new | — | — |
+| 128 | waveManager | 392 | 0x1627d8 | 61 (10) | WaveManager.cpp |
+| 129 | waveEntry | 456 | 0x161e3c | 61 (10) | EnemySpawn.cpp |
+| 130 | aux130 | — | 0x16214c | — | entre EnemySpawn.cpp y WaveManager.cpp |
+| 131 | aux131 | — | sin new | — | — |
+| 132 | dropPod | 520 | 0x16c2dc | 63 (11) | DropPod.cpp |
+| 133 | — | 476 | 0x16bcc4 | 63 (10) | AirVent.cpp |
+| 134 | crystalPortal | 640 | 0x16c7a0 | 62 (11) | CristalPortal.cpp |
+| 135 | — | 588 | 0x1c6950 | 62 (11) | SentinelCrystal.cpp |
+| 136 | — | — | sin new | — | — |
+
+
+### Parámetros de `consts.bin` (registro 0xcab0 → 0xc174) — decodificado
+
+- 354 llamadas `reg(this, nombre, lista, &global, a, b, c)`, 342 nombres únicos (11 se repiten en varias listas, p. ej. `RESPAWN_MIN_TIME`). `lista` es el índice de lista de enemigo/sistema: `SENTINEL_BOSS_*` → 19, lo que confirma la asignación del hilo 3.
+- 347 llamadas resuelven la global por `__nl_symbol_ptr`; en 7 el compilador reutiliza el registro y la global queda sin resolver.
+- `a` = 0 en todas; `b` y `c` son floats compilados (`b` = 1500 para `SENTINEL_BOSS_RADIUS`, `c` = 1 o 0,1). Interpretado: mínimo, máximo y paso de un editor de parámetros; el valor por defecto viene del propio `consts.bin`.
+- `nova_static.py consts` escribe el mapa completo en `local/` (no se publica).
+
+### Planificador de eventos CFF — verificado en código, modelo en `cff_ref.py`
+
+Rutinas: `update` 0x103b50, `step` 0x103518, `execute` 0x1028b0 (`switch (id − 1)`, 103 casos).
+
+- **Bloques temporizados.** Un script es una lista de bloques ordenados por marca de tiempo (`+0`). `update(dt)` suma `dt` al reloj del ejecutor (`+0x68`) y ejecuta cada bloque cuya marca ≤ reloj. La marca es relativa al reloj del propio ejecutor, que empieza en 0.
+- **Congelación del reloj.** Si un bloque no termina en el fotograma, el reloj se fija en la marca de ese bloque y la actualización se detiene; los bloques posteriores se retrasan lo que dure la espera. Responde a la pregunta del hilo 3: sí, `If*` y cualquier orden pendiente congelan el reloj.
+- **Varias órdenes por fotograma.** Dentro de un bloque las órdenes se ejecutan seguidas hasta que una no termina.
+- **Órdenes normales.** `execute` devuelve 0 si la orden no ha terminado; se vuelve a ejecutar en el fotograma siguiente.
+- **Condiciones** (10, 11, 12, 52, 60, 69, 70, 80, 99, 100): esperan en la orden hasta que se cumplen; no saltan bloques. `execute` devuelve 0 sin efecto y `step` evalúa la condición.
+- **`End` (9)** no tiene efecto en ejecución: solo avanza.
+- **`WhileNotEnemyDead` (61)** guarda su índice en `+0x6c`. Si el enemigo ya está muerto, el bloque termina en el acto. Si no, continúa, y al llegar al final del bloque vuelve a la orden `While` en el fotograma siguiente (una iteración por fotograma).
+- **Propietario muerto.** Si el objeto propietario (`+0x84`) existe y su método virtual `+0x1c` devuelve verdadero (por defecto, salud `+0x5c` ≤ 0), la orden se salta sin ejecutarse.
+- **Órdenes de enemigo** `EnableAI` (5), `DisableAI` (6) y `UnSpawnEnemy` (48): solo se completan si el propietario es de tipo `0x10001` (enemigo); en otro caso el hilo queda detenido en ellas.
+- **Ids sin caso** (13, 14, 40, 78) devuelven 1: se ignoran.
+- La orden se identifica por su id numérico; los nombres de orden no existen como cadenas en el binario.
+
+### Campaña — verificado
+
+- `0x3fb5bc`: 13 niveles en orden (`jr_tutorial_old` … `mc_level_boss`).
+- `0x3fb5f0`: 13 enteros (7 … 19) indexados por el nivel actual; los usa la pantalla de carga (0xa2264, 0x1728c0) para elegir su imagen.
+- `0x3fb624`: pares `(nivel, siguiente)` en el mismo orden; el último apunta a una cadena vacía. Lo recorren 0x899fc y 0x18cfac comparando con el nivel actual (singleton `+0x13c`): es la tabla de progresión al terminar un nivel, no de guardado.
+
 ## Parcial / hipótesis
 
-- `Level_LOAD.cpp` 0x7b5bc: `switch` de 136 tipos de entidad. Identificados por contigüidad, sin confirmar en datos: 26 RedDaemon, 27 Imp, 29 Grunt, 37 MachineGunStatic, 56 ActionWayPoint, 65 Cinematic, 79 Car, 127/130 WaveManager, 128 EnemySpawn. El resto requiere seguir los constructores.
+- Nombre de las clases cuyos ficheros no tienen asserts (tabla de entidades, filas "entre A y B"); tipo 29..
+- Semántica exacta de cada manejador de `execute` (61 delegan en una rutina propia cuyo valor de retorno decide si la orden es latente).
 - El campo de archivo que desactiva la interpolación (paso) no está localizado; en tiempo de ejecución es la primera palabra del descriptor del muestreador.
 - Las variantes `*Ex` (`CQuaternionEx`, …) se crean en otra fábrica no analizada.
 
 ## Pruebas
 
 - `tests/static/test_macho_index.py`, `test_decoders.py`, `test_formats.py`, `test_glitch_ref.py`: 41 pruebas con fixtures sintéticos (Mach-O construido en la prueba, BRES sintético, cifrado de ida y vuelta e implementación independiente de la ruta de palabras).
-- `tests/static/test_local_binary.py`: 11 comprobaciones contra la copia local (se omiten si no existe): hash, codificación BL frente a Capstone en todo `__text`, clases RTTI, rutinas y constantes citadas, `switch` de pistas, tabla de reubicación en los 1.271 BDAE, códigos de pista presentes en los datos y descifrado de los 54 `.bin`.
+- `tests/static/test_recovery.py`: 10 pruebas sintéticas de la fábrica, del registro de consts y del planificador CFF.
+- `tests/static/test_local_binary.py`: 15 comprobaciones contra la copia local (se omiten si no existe): hash, codificación BL frente a Capstone en todo `__text`, clases RTTI, rutinas y constantes citadas, `switch` de pistas, tabla de reubicación en los 1.271 BDAE, códigos de pista presentes en los datos y descifrado de los 54 `.bin`, fábrica de entidades frente a los tipos de los LVL, registro de consts, despacho CFF frente a `cff_ref.py` y tablas de campaña.

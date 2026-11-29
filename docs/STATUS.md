@@ -19,8 +19,9 @@ Reconstrucción educativa e independiente de Anniversary. Primero N.O.V.A. 1; co
 - QA histórico local v0.112: 4380 comprobaciones reportadas. No equivale a una prueba del juego completo; Chromium usó interfaz aislada y Canvas 2D. Android y P2P físico pendientes.
 
 ## Análisis estático del ejecutable (hilo 4)
-- Herramientas propias en `reverse-engineering/static/` y 52 pruebas en `tests/static/`; detalle en `docs/STATIC-ANALYSIS.md`.
+- Herramientas propias en `reverse-engineering/static/` y 66 pruebas en `tests/static/`; detalle en `docs/STATIC-ANALYSIS.md`.
 - Confirmado en el binario: cuaternión conjugado y M = T·R·S, claves en ms enteros, slerp en rotaciones, paleta J·IB·BSM, normalización por la suma de pesos, mapa de códigos de pista (incluidas pistas de un eje), tabla de reubicación BRES (mapa puntero/escalar) y cifrado de los `.bin` de datos.
+- Sistemas recuperados: fábrica de entidades LVL (tipo → clase, tamaño y fichero fuente; los 61 tipos usados en los niveles tienen caso), registro de los 354 parámetros de `consts.bin` (nombre → lista → global), planificador CFF (bloques temporizados, reloj congelado mientras un bloque espera, condiciones como espera, `While*`) con modelo de referencia `cff_ref.py`, y tablas de campaña (orden de 13 niveles y progresión nivel → siguiente).
 
 ## Prioridades
 1. Resolver convención TRS, matrices de bind, orden de huesos, pistas escalares y deformaciones en BDAE mediante fixtures independientes.

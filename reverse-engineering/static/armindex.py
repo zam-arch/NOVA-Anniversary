@@ -367,9 +367,17 @@ class Index:
                 continue
             n = ror(cmpw & 0xFF, 2 * ((cmpw >> 8) & 0xF)) + 1
             bias = 0
-            subw = self.word_at(va - 8)
-            if subw is not None and (subw & 0x0FE00000) == 0x02400000 and ((subw >> 12) & 0xF) == reg:
-                bias = ror(subw & 0xFF, 2 * ((subw >> 8) & 0xF))
+            # look back (up to 4 instructions before the CMP) for SUB reg, rN, #imm;
+            # stop at any other instruction that writes reg
+            for back in range(8, 28, 4):
+                subw = self.word_at(va - back)
+                if subw is None:
+                    break
+                if (subw & 0x0FE00000) == 0x02400000 and ((subw >> 12) & 0xF) == reg:
+                    bias = ror(subw & 0xFF, 2 * ((subw >> 8) & 0xF))
+                    break
+                if writes_reg(subw) == reg or dec_branch(subw, va - back) or is_return(subw):
+                    break
             table = va + 8
             br = dec_branch(self.word_at(va + 4) or 0, va + 4)
             default = br[1] if br and br[0] == "b" else None

@@ -160,5 +160,109 @@ class IpaData(unittest.TestCase):
             self.assertTrue(text.rstrip("\r\n\t \0").endswith(">"), n)
 
 
+# LVL types named by thread 3 from mesh names and CFF references, and the
+# source file the executable attributes to the class it constructs.
+EXPECTED_ENTITY_FILES = {
+    7: "Door.cpp", 17: "Fiend.cpp", 20: "HeavyDaemon.cpp", 22: "Corrupted.cpp", 24: "Sentinel.cpp",
+    27: "RedDaemon.cpp", 28: "Imp.cpp", 30: "Grunt.cpp", 31: "SentinelBoss.cpp", 57: "ActionWayPoint.cpp",
+    128: "WaveManager.cpp", 129: "EnemySpawn.cpp", 132: "DropPod.cpp", 134: "CristalPortal.cpp",
+}
+
+
+def lvl_types():
+    """Record types of every version-0x5A LVL in the IPA (framing only)."""
+    seen = set()
+    with zipfile.ZipFile(LOCAL_IPA) as z:
+        for n in z.namelist():
+            if not n.endswith(".pack"):
+                continue
+            with zipfile.ZipFile(io.BytesIO(z.read(n))) as p:
+                for f in p.namelist():
+                    if not f.endswith(".lvl"):
+                        continue
+                    b = p.read(f)
+                    if struct.unpack_from("<H", b, 0)[0] != 0x5A:
+                        continue
+                    i = 32 + struct.unpack_from("<I", b, 28)[0] + 28
+                    types, ok = set(), True
+                    while i + 8 <= len(b):
+                        t, ln = struct.unpack_from("<HH", b, i)
+                        if t == 0xFFFF:
+                            break
+                        if ln < 4:
+                            ok = False
+                            break
+                        types.add(t)
+                        i += 4 + ln
+                    if ok:
+                        seen |= types
+    return seen
+
+
+@unittest.skipUnless(HAVE, "local executable not present")
+class RecoveredSystems(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.s = load()
+
+    def test_level_load_factory(self):
+        from entity_factory import best_file, recover_factory
+        f = recover_factory(self.s.idx, self.s.report["functions"], 0x7B5BC)
+        self.assertEqual((f["switch"], f["bias"]), (0x7B5E0, 1))
+        by_type = {e["type"]: e for e in f["cases"]}
+        self.assertEqual(len(by_type) + len(f["default_types"]), 136)
+        for t, name in EXPECTED_ENTITY_FILES.items():
+            self.assertEqual(best_file(by_type[t]), name, t)
+        self.assertEqual((by_type[27]["ctor"], by_type[27]["size"]), (0x147E88, 1500))
+        # the same constructor builds waypoints (67) and type 112
+        self.assertEqual(by_type[67]["ctor"], by_type[112]["ctor"])
+        if LOCAL_IPA.exists():
+            used = lvl_types()
+            self.assertTrue(used, "no LVL found")
+            self.assertFalse(used & set(f["default_types"]), "a type used in data hits the assert")
+            self.assertTrue(used <= set(by_type), used - set(by_type))
+
+    def test_consts_registration(self):
+        from consts_map import recover_consts
+        rows = recover_consts(self.s.idx)
+        self.assertEqual(len(rows), 354)
+        self.assertEqual(len({r["name"] for r in rows}), 342)
+        first = rows[0]
+        self.assertEqual((first["name"], first["kind"], first["b"]), ("SENTINEL_BOSS_RADIUS", 19, 0x44BB8000))
+        self.assertGreaterEqual(sum(r["global"] is not None for r in rows), 340)
+
+    def test_cff_dispatch_matches_reference(self):
+        import cff_ref
+        from cff_dispatch import recover_dispatch
+        d = recover_dispatch(self.s.idx)
+        c = d["commands"]
+        self.assertEqual((d["execute_bias"], d["execute_count"], d["step_bias"]), (1, 103, 9))
+        self.assertEqual({i for i, r in c.items() if r["step"]},
+                         set(cff_ref.CONDITIONS) | {cff_ref.END, cff_ref.WHILE_NOT_ENEMY_DEAD})
+        self.assertEqual({i for i, r in c.items() if r["kind"] == "const" and r["ret"] == 0},
+                         set(cff_ref.EXECUTE_ZERO))
+        self.assertEqual({i for i, r in c.items() if r["kind"] == "unknown"}, set(cff_ref.EXECUTE_UNKNOWN))
+        # the update routine adds dt to the clock at +0x68 and step() is its only callee of note
+        self.assertIn(cff_ref.ENEMY_KIND, self.ints_of(0x1028B0))
+
+    def ints_of(self, start):
+        end = self.s.idx.func_end(start)
+        return {val for va, _, _, val in self.s.idx.ldr_lits if start <= va < end}
+
+    def test_campaign_tables(self):
+        m = self.s.m
+        order = [m.cstring_at(m.u32(0x3FB5BC + 4 * i)) for i in range(13)]
+        self.assertEqual(order[0], "jr_tutorial_old.lvl")
+        self.assertEqual(order[-1], "mc_level_boss.lvl")
+        chain = []
+        for i in range(16):
+            cur, nxt = m.u32(0x3FB624 + 8 * i), m.u32(0x3FB628 + 8 * i)
+            name = m.cstring_at(nxt)
+            chain.append((m.cstring_at(cur), name or None))
+            if not name:  # the last level points at an empty string
+                break
+        self.assertEqual(chain, list(zip(order, order[1:] + [None])))
+
+
 if __name__ == "__main__":
     unittest.main()
