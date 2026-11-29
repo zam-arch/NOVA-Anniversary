@@ -85,8 +85,12 @@ export function buildBdae(spec) {
       h.setU32(o + 52, 1); h.setU32(o + 56, children[j].length); h.setU32(o + 60, childBase[j] ?? 0);
       const inst = n.instances ?? [];
       if (inst.length) {
-        const ib = h.reserve(32 * inst.length);
-        inst.forEach((x, k) => { h.setU32(ib + 32 * k, x.kind); h.setU32(ib + 32 * k + 12, h.str('#' + x.url)); });
+        // entradas de 8 bytes {tipo, puntero} seguidas de los bloques de instancia (url en +4)
+        const ib = h.reserve(8 * inst.length + 24 * inst.length);
+        inst.forEach((x, k) => {
+          const blk = ib + 8 * inst.length + 24 * k;
+          h.setU32(ib + 8 * k, x.kind); h.setU32(ib + 8 * k + 4, blk); h.setU32(blk + 4, h.str('#' + x.url));
+        });
         h.setU32(o + 64, inst.length); h.setU32(o + 68, ib);
       }
     });

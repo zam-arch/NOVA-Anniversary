@@ -235,8 +235,11 @@ class BdaeFile:
                 raise BdaeError("transformación no finita")
             inst = []
             for k in range(a[16]):
-                io = a[17] + 32 * k
-                kind, url = self.u(io), self.u(io + 12)
+                # entrada de 8 bytes {tipo, puntero}; la URL está en puntero+4
+                # (verificado en los 2 nodos del IPA con varias instancias).
+                io = a[17] + 8 * k
+                kind, p = self.u(io), self.u(io + 4)
+                url = self.u(p + 4) if p else 0
                 inst.append((kind, self.name(url).lstrip("#") if url else None))
             n = Node(len(nodes), self.name(a[0]), self.name(a[2]) if a[2] else None,
                      parent, t[0:3], t[3:7], t[7:10], inst, o)

@@ -101,7 +101,8 @@ export class BdaeFile {
       if (!t.every(Number.isFinite)) throw new BdaeError('transformación no finita');
       const instances = [];
       for (let k = 0; k < a(16); k++) {
-        const io = a(17) + 32 * k, url = this.u(io + 12);
+        // entrada de 8 bytes {tipo, puntero}; la URL está en puntero+4
+        const io = a(17) + 8 * k, p = this.u(io + 4), url = p ? this.u(p + 4) : 0;
         instances.push({ kind: this.u(io), url: url ? this.name(url).replace(/^#/, '') : null });
       }
       const node = { index: nodes.length, name: this.name(a(0)), sid: a(2) ? this.name(a(2)) : null, parent, transform: Array.from(t), instances };
