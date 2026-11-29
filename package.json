@@ -15,5 +15,8 @@
     "pipeline": "node tools/pipeline/run.mjs --ipa local/originals/nova-ipad-1.0.6.ipa --out local/converted",
     "inventory": "node tools/migration/inventory.mjs",
     "split-monolith": "node tools/migration/split-monolith.mjs"
+  },
+  "devDependencies": {
+    "acorn": "8.14.0"
   }
 }
