@@ -85,13 +85,21 @@ async function run(file, outDir) {
     return {collection, catalog: campaignData93.length, missionButtons: missions.length};
   });
   await shot('06-campaigns');
+  // character/boss animation viewer (v0.112 EXP): opens, draws, no errors
+  res.characters = await page.evaluate(async () => {
+    if (typeof characterOpen112 !== 'function') return {present: false};
+    try { characterOpen112(1); } catch (e) { return {present: true, error: String(e.message ?? e)}; }
+    await new Promise(r => setTimeout(r, 1500));
+    return {present: true, models: characterData112.length, banks: characterData112.reduce((n, m) => n + m.banks.length, 0), canvas: !!document.querySelector('canvas:not(#view)')};
+  });
+  await shot('07-characters');
   res.errors = errors;
   await browser.close();
   return res;
 }
 
 /** Semantic fields that must be identical between reference and candidate. */
-export const semantic = r => ({title: r.boot.title, webgl2: r.boot.webgl2, menu: r.boot.menuVisible, buttons: r.boot.mainButtons, wallpaper: r.boot.wallpaperAnimated, practiceMenu: r.practiceMenu, practice: {...r.practice, ammo: undefined}, sniper: r.sniper, horde: r.horde, mp: r.multiplayer, campaigns: r.campaigns, errors: r.errors});
+export const semantic = r => ({title: r.boot.title, webgl2: r.boot.webgl2, menu: r.boot.menuVisible, buttons: r.boot.mainButtons, wallpaper: r.boot.wallpaperAnimated, practiceMenu: r.practiceMenu, practice: {...r.practice, ammo: undefined}, sniper: r.sniper, horde: r.horde, mp: r.multiplayer, campaigns: r.campaigns, characters: r.characters, errors: r.errors});
 
 export function expectations(r) {
   const fail = [];
@@ -106,6 +114,7 @@ export function expectations(r) {
   need(r.sniper.zoomFn, 'sniper zoom present');
   need(r.horde.started && r.horde.active && r.horde.statusVisible && r.horde.stopped, 'Horde start/stop');
   need(r.multiplayer.net && r.multiplayer.maps >= 7 && r.multiplayer.spawnsPerMap >= 4, 'multiplayer: net + 7 maps with 4 spawns');
+  need(r.characters?.present && r.characters.models === 5 && r.characters.banks === 7, 'character viewer: 5 models, 7 banks');
   need(r.campaigns.collection.includes('N.O.V.A. 1') && r.campaigns.catalog >= 13 && r.campaigns.missionButtons >= 13, 'campaign N.O.V.A. 1 with 12 missions + tutorial');
   return fail;
 }
@@ -119,11 +128,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (opt('--compare')) {
     const ref = await run(opt('--compare'), null);
     report.reference = ref;
-    const x = JSON.stringify(semantic(ref)), y = JSON.stringify(semantic(cand));
-    report.matchesReference = x === y;
-    if (!report.matchesReference) report.failures.push('semantic results differ from reference');
+    // --expect-diff a,b: fields the patch layer is meant to change (documented in its manifest)
+    const expected = (opt('--expect-diff') ?? '').split(',').filter(Boolean), sr = semantic(ref), sc = semantic(cand);
+    const diff = Object.keys(sc).filter(k => JSON.stringify(sr[k]) !== JSON.stringify(sc[k]));
+    report.differences = diff; report.referenceFailures = expectations(ref);
+    report.matchesReference = diff.length === 0;
+    const unexpected = diff.filter(k => !expected.includes(k));
+    if (unexpected.length) report.failures.push(`unexpected differences from reference: ${unexpected.join(', ')}`);
   }
   if (outDir) writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 1));
-  console.log(JSON.stringify({failures: report.failures, matchesReference: report.matchesReference, boot: cand.boot, practice: cand.practice, horde: cand.horde, campaigns: cand.campaigns, multiplayer: cand.multiplayer, sniper: cand.sniper, practiceMaps: cand.practiceMenu.length, sniperFns: cand.sniper.scopeFns.length}, null, 1));
+  console.log(JSON.stringify({failures: report.failures, matchesReference: report.matchesReference, differences: report.differences, referenceFailures: report.referenceFailures, characters: cand.characters, boot: cand.boot, practice: cand.practice, horde: cand.horde, campaigns: cand.campaigns, multiplayer: cand.multiplayer, sniper: cand.sniper, practiceMaps: cand.practiceMenu.length, sniperFns: cand.sniper.scopeFns.length}, null, 1));
   process.exit(report.failures.length ? 1 : 0);
 }
