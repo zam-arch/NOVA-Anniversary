@@ -7,6 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "recover:ai": "node reverse-engineering/ai/recover-ai.mjs local/originals/nova-ipad-1.0.6.ipa --out local/extracted/ai"
   }
 }
