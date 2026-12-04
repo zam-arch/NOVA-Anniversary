@@ -18,6 +18,12 @@ Reconstrucción educativa e independiente de Anniversary. Primero N.O.V.A. 1; co
 - v0.112: cinco enemigos/jefes, siete bancos, 155 clips contando variantes, 271 nodos, 54 piezas, 7696 vértices, 8738 triángulos. 320 pistas vinculadas por hipótesis; 70 no interpretadas. Las 149 animaciones con skinning tienen alertas en al menos una muestra; jefe final requiere unión de piezas rígidas. No integrados en combate.
 - QA histórico local v0.112: 4380 comprobaciones reportadas. No equivale a una prueba del juego completo; Chromium usó interfaz aislada y Canvas 2D. Android y P2P físico pendientes.
 
+## Hilo 1 — BDAE (rama feature/bdae-skeleton-decoder)
+- Convención de cuaterniones (conjugado), matrices de bind y pesos certificadas con 4 poses horneadas del IPA; detalle en docs/BDAE-SKELETON.md.
+- Tabla completa de códigos de canal; las pistas de un componente se aplican por eje y el canal 9 como ángulo sobre el eje de reposo.
+- Causa de deformaciones del IMP, Heavy Daemon, Red Daemon y Spider Boss: pistas escalares no aplicadas en v0.112. La métrica de aristas rojas da falsos positivos.
+- Nuevo lector/pose en engine/bdae/bdae.mjs y decodificador de referencia en reverse-engineering/bdae/. Aún no integrado en el HTML.
+
 ## Prioridades
 1. Resolver convención TRS, matrices de bind, orden de huesos, pistas escalares y deformaciones en BDAE mediante fixtures independientes.
 2. Ampliar materiales y mecanismos a las 13 misiones; integrar eventos, IA, combate y audio.
