@@ -1,8 +1,8 @@
-local/
-private/
-assets/
-originals/
-extracted/
+/local/
+/private/
+/assets/
+/originals/
+/extracted/
 node_modules/
 __pycache__/
 *.pyc

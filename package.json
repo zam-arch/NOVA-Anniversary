@@ -7,6 +7,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "npm run test:js && npm run test:py && npm run guard",
+    "test:js": "node --test tests/*.test.mjs",
+    "test:py": "python3 -m unittest discover -s tests/py",
+    "test:local": "node --test tests/ipa/*.test.mjs",
+    "guard": "node tools/guard/publish-guard.mjs",
+    "pipeline": "node tools/pipeline/run.mjs --ipa local/originals/nova-ipad-1.0.6.ipa --out local/converted",
+    "inventory": "node tools/migration/inventory.mjs",
+    "split-monolith": "node tools/migration/split-monolith.mjs"
   }
 }
